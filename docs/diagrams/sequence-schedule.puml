@@ -1,0 +1,47 @@
+@startuml sequence-schedule
+title Sıra Diyagramı — Akıllı iş sıralaması analizi (Facade)
+autonumber
+
+actor "Proje Üyesi" as U
+participant "React İstemcisi" as UI
+participant ScheduleController as C
+participant "ScheduleService\n<<Facade>>" as F
+participant SchedulingStrategyFactory as SF
+participant "ITaskRepository /\nIDependencyRepository" as R
+participant DependencyGraphBuilder as B
+participant CycleDetector as CD
+participant "ISchedulingStrategy\n(ör. CriticalPathFirst)" as ST
+participant ParallelGroupAnalyzer as PA
+participant CriticalPathAnalyzer as CP
+
+U -> UI : Strateji seçer ("Kritik yol önce")
+UI -> C : GET /api/projects/7/schedule?strategy=CRITICAL_PATH
+C -> F : analyze(7, CRITICAL_PATH)
+F -> SF : create(CRITICAL_PATH)
+SF --> F : new CriticalPathFirstStrategy()
+F -> R : findByProject(7) x2
+R --> F : tasks, dependencies
+F -> B : from(tasks, dependencies)
+B --> F : graph
+F -> CD : detect(graph)
+CD --> F : { hasCycle, cycle }
+
+alt döngü var
+  F --> C : { hasCycle: true, cycle, ... boş sonuçlar }
+else döngü yok
+  F -> ST : createOrder(graph)
+  note right of ST : Template Method:\nprepare() → rank hesapla\nKahn + PriorityQueue(compare)
+  ST --> F : yürütme sırası
+  F -> PA : groupByLevel(graph)
+  PA --> F : paralel aşamalar
+  F -> PA : findReadiness(graph)
+  PA --> F : hazır / bekleyen görevler
+  F -> CP : analyze(graph)
+  CP --> F : kritik yol, ES/EF/LS/LF, bolluk
+  F -> CP : analyze(graph, kalan süre seçicisi)
+  CP --> F : kalan süre
+  F --> C : ScheduleAnalysis
+end
+C --> UI : 200 { schedule }
+UI --> U : Graf, sıra, paralel aşamalar,\nkritik yol ve istatistikler
+@enduml

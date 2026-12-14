@@ -1,0 +1,82 @@
+@startuml architecture
+title Bileşen Diyagramı — Katmanlı mimari ve gerçek zamanlı akış
+skinparam componentStyle rectangle
+
+package "İstemci (React + Vite)" {
+  [Sayfalar\n(AuthPage, ProjectsPage, ProjectPage)] as Pages
+  [Sunum bileşenleri\n(TaskTable, DependencyGraphView, SchedulePanel ...)] as Comp
+  [Hook'lar\n(useProjectData, useProjectRealtime)] as Hooks
+  [AuthContext] as Ctx
+  [HttpClient + endpoints\n(Adapter)] as Http
+  [socket.io-client] as SioC
+  Pages --> Comp
+  Pages --> Hooks
+  Pages --> Ctx
+  Hooks --> Http
+  Hooks --> SioC
+}
+
+package "Sunucu (Node.js + Express + Socket.IO)" {
+  package "Sunum katmanı (API)" {
+    [Router + Ara katmanlar\n(authenticate, requireProjectAccess, validate, errorHandler)] as MW
+    [Controller'lar] as Ctrl
+    [SocketGateway] as GW
+  }
+  package "Uygulama katmanı (Services)" {
+    [AuthService] as AS
+    [ProjectService / ProjectAccessPolicy] as PS
+    [TaskService] as TS
+    [DependencyService] as DS
+    [ScheduleService <<Facade>>] as SS
+    [ActivityService] as ACT
+  }
+  package "Alan katmanı (Domain + Graph + Validation)" {
+    [Varlıklar, Hatalar, Olaylar] as Dom
+    [TaskStateMachine (State)] as SM
+    [DependencyGraph, CycleDetector,\nParallelGroupAnalyzer, CriticalPathAnalyzer] as G
+    [Sıralama stratejileri\n(Strategy + Template Method + Factory)] as Strat
+    [DependencyValidationChain\n(Chain of Responsibility)] as VC
+    [InMemoryEventBus (Observer)] as Bus
+  }
+  package "Altyapı katmanı (Infrastructure)" {
+    [Repository arayüzleri\n+ RepositoryFactory (Abstract Factory)] as RepoI
+    [MySql* depoları + Database (Singleton)] as MySqlRepo
+    [InMemory* depoları] as MemRepo
+    [Bcrypt / JWT] as Sec
+  }
+  [container.ts\n(Composition Root / DI)] as DI
+}
+
+database "MySQL 8" as DB
+
+Http --> MW : HTTPS/JSON (REST)
+SioC <--> GW : WebSocket (Socket.IO)
+MW --> Ctrl
+Ctrl --> AS
+Ctrl --> PS
+Ctrl --> TS
+Ctrl --> DS
+Ctrl --> SS
+TS --> SM
+DS --> VC
+DS --> G
+SS --> G
+SS --> Strat
+TS --> Bus
+DS --> Bus
+PS --> Bus
+Bus --> GW
+Bus --> ACT
+AS --> Sec
+AS --> RepoI
+PS --> RepoI
+TS --> RepoI
+DS --> RepoI
+SS --> RepoI
+ACT --> RepoI
+RepoI <|.. MySqlRepo
+RepoI <|.. MemRepo
+MySqlRepo --> DB
+DI ..> AS : oluşturur ve enjekte eder
+DI ..> RepoI : fabrikayı seçer
+@enduml

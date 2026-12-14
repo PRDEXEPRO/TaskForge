@@ -1,0 +1,25 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: taskforge-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: taskforge
+      MYSQL_USER: taskforge
+      MYSQL_PASSWORD: taskforge
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - taskforge-mysql-data:/var/lib/mysql
+      # İlk açılışta şema otomatik olarak oluşturulur.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-utaskforge", "-ptaskforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  taskforge-mysql-data:

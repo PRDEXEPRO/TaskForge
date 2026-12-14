@@ -1,0 +1,474 @@
+@startuml class-diagram
+title TaskForge — UML Sınıf (Class) Diyagramı (Backend)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+' =====================================================================
+package "Domain (Alan)" {
+  enum TaskStatus {
+    TODO
+    IN_PROGRESS
+    DONE
+  }
+  enum TaskPriority {
+    LOW
+    MEDIUM
+    HIGH
+    CRITICAL
+  }
+  enum ProjectRole {
+    OWNER
+    MEMBER
+  }
+  enum TaskAction {
+    START
+    COMPLETE
+    PAUSE
+    REOPEN
+  }
+
+  class User <<entity>> {
+    +id: number
+    +name: string
+    +email: string
+    +passwordHash: string
+    +createdAt: Date
+  }
+  class Project <<entity>> {
+    +id: number
+    +name: string
+    +description: string | null
+    +ownerId: number
+    +createdAt: Date
+    +updatedAt: Date
+  }
+  class ProjectMember <<entity>> {
+    +projectId: number
+    +userId: number
+    +role: ProjectRole
+    +joinedAt: Date
+  }
+  class Task <<entity>> {
+    +id: number
+    +projectId: number
+    +title: string
+    +description: string | null
+    +priority: TaskPriority
+    +durationHours: number
+    +status: TaskStatus
+    +completedAt: Date | null
+  }
+  class Dependency <<entity>> {
+    +id: number
+    +projectId: number
+    +taskId: number
+    +dependsOnTaskId: number
+  }
+  class ActivityLog <<entity>> {
+    +id: number
+    +projectId: number
+    +userId: number | null
+    +type: string
+    +message: string
+  }
+
+  User "1" -- "0..*" ProjectMember : üyelik >
+  Project "1" *-- "1..*" ProjectMember
+  User "1" -- "0..*" Project : sahibi >
+  Project "1" *-- "0..*" Task
+  Project "1" *-- "0..*" ActivityLog
+  Task "1" -- "0..*" Dependency : bağımlı görev >
+  Task "1" -- "0..*" Dependency : ön koşul >
+  Task --> TaskStatus
+  Task --> TaskPriority
+  ProjectMember --> ProjectRole
+
+  ' ---- State deseni ----
+  interface TaskState <<State>> {
+    +status: TaskStatus
+    +start(ctx: TransitionContext): TaskStatus
+    +complete(ctx: TransitionContext): TaskStatus
+    +pause(ctx: TransitionContext): TaskStatus
+    +reopen(ctx: TransitionContext): TaskStatus
+  }
+  abstract class BaseTaskState {
+    #invalid(action: TaskAction): InvalidStateTransitionError
+  }
+  class TodoState {
+    +start(ctx): TaskStatus
+  }
+  class InProgressState {
+    +complete(ctx): TaskStatus
+    +pause(ctx): TaskStatus
+  }
+  class DoneState {
+    +reopen(ctx): TaskStatus
+  }
+  class TransitionContext {
+    +task: Task
+    +prerequisites: Task[]
+    +dependents: Task[]
+  }
+  class TaskStateMachine <<Context>> {
+    -states: Record<TaskStatus, TaskState>
+    +stateOf(status: TaskStatus): TaskState
+    +apply(action: TaskAction, ctx: TransitionContext): TaskStatus
+  }
+  TaskState <|.. BaseTaskState
+  BaseTaskState <|-- TodoState
+  BaseTaskState <|-- InProgressState
+  BaseTaskState <|-- DoneState
+  TaskStateMachine "1" o-- "3" TaskState
+  TaskState ..> TransitionContext
+  TransitionContext --> "1..*" Task
+
+  ' ---- Observer deseni ----
+  class DomainEvent {
+    +type: DomainEventType
+    +projectId: number
+    +actor: EventActor
+    +message: string
+    +payload: unknown
+    +occurredAt: Date
+  }
+  interface EventSubscriber <<Observer>> {
+    +handle(event: DomainEvent): void
+  }
+  interface IEventPublisher {
+    +publish(event: DomainEvent): void
+  }
+  interface IEventBus <<Subject>> {
+    +subscribe(s: EventSubscriber): () => void
+  }
+  class InMemoryEventBus {
+    -subscribers: Set<EventSubscriber>
+    +subscribe(s: EventSubscriber): () => void
+    +publish(event: DomainEvent): void
+  }
+  IEventPublisher <|-- IEventBus
+  IEventBus <|.. InMemoryEventBus
+  InMemoryEventBus "1" o-- "0..*" EventSubscriber
+  InMemoryEventBus ..> DomainEvent
+
+  abstract class AppError {
+    +statusCode: number
+    +code: string
+    +details: unknown
+  }
+  class ValidationError
+  class ConflictError
+  class CycleDetectedError {
+    +cycle: CycleNode[]
+  }
+  class InvalidStateTransitionError
+  AppError <|-- ValidationError
+  AppError <|-- ConflictError
+  AppError <|-- InvalidStateTransitionError
+  ConflictError <|-- CycleDetectedError
+}
+
+' =====================================================================
+package "Graph (Graf ve Algoritmalar)" {
+  class GraphNode {
+    +id: number
+    +title: string
+    +durationHours: number
+    +priority: TaskPriority
+    +status: TaskStatus
+  }
+  class DependencyGraph {
+    -nodes: Map<number, GraphNode>
+    -successors: Map<number, Set<number>>
+    -predecessors: Map<number, Set<number>>
+    +addNode(node: GraphNode): void
+    +addEdge(from: number, to: number): void
+    +getNode(id: number): GraphNode
+    +getSuccessors(id: number): number[]
+    +getPredecessors(id: number): number[]
+    +findPath(from: number, to: number): number[] | null
+    +size: number
+    +edgeCount: number
+  }
+  class DependencyGraphBuilder <<Builder>> {
+    -tasks: Task[]
+    -dependencies: Dependency[]
+    +withTasks(tasks: Task[]): this
+    +withDependencies(deps: Dependency[]): this
+    +build(): DependencyGraph
+    +{static} from(tasks, deps): DependencyGraph
+  }
+  class CycleDetector {
+    +detect(graph: DependencyGraph): CycleDetectionResult
+    -extractCycle(...): number[]
+  }
+  class ParallelGroupAnalyzer {
+    +groupByLevel(graph): ParallelGroup[]
+    +findReadiness(graph): ReadinessResult
+  }
+  class CriticalPathAnalyzer {
+    +analyze(graph, durationOf?): CriticalPathResult
+    -traceCriticalPath(...): number[]
+  }
+  class "PriorityQueue<T>" as PriorityQueue {
+    -heap: T[]
+    +push(item: T): void
+    +pop(): T
+    +isEmpty(): boolean
+  }
+
+  interface ISchedulingStrategy <<Strategy>> {
+    +type: SchedulingStrategyType
+    +label: string
+    +description: string
+    +createOrder(graph: DependencyGraph): number[]
+  }
+  abstract class KahnSchedulingStrategy <<Template Method>> {
+    +createOrder(graph): number[]
+    #prepare(graph): void
+    #{abstract} compare(a: GraphNode, b: GraphNode): number
+    -compareNodes(a, b): number
+  }
+  class PriorityFirstStrategy {
+    #compare(a, b): number
+  }
+  class ShortestDurationFirstStrategy {
+    #compare(a, b): number
+  }
+  class CriticalPathFirstStrategy {
+    -rank: Map<number, number>
+    #prepare(graph): void
+    #compare(a, b): number
+  }
+  class SchedulingStrategyFactory <<Factory>> {
+    -creators: Map<SchedulingStrategyType, () => ISchedulingStrategy>
+    +{static} withDefaults(): SchedulingStrategyFactory
+    +register(type, creator): this
+    +create(type): ISchedulingStrategy
+    +listAvailable(): StrategyInfo[]
+  }
+
+  DependencyGraph "1" *-- "0..*" GraphNode
+  DependencyGraphBuilder ..> DependencyGraph : <<create>>
+  CycleDetector ..> DependencyGraph
+  ParallelGroupAnalyzer ..> DependencyGraph
+  CriticalPathAnalyzer ..> DependencyGraph
+  ISchedulingStrategy <|.. KahnSchedulingStrategy
+  KahnSchedulingStrategy <|-- PriorityFirstStrategy
+  KahnSchedulingStrategy <|-- ShortestDurationFirstStrategy
+  KahnSchedulingStrategy <|-- CriticalPathFirstStrategy
+  KahnSchedulingStrategy ..> PriorityQueue
+  SchedulingStrategyFactory ..> ISchedulingStrategy : <<create>>
+}
+
+' =====================================================================
+package "Validation (Sorumluluk Zinciri)" {
+  class DependencyCandidate {
+    +projectId: number
+    +task: Task
+    +dependsOn: Task
+    +existingDependencies: Dependency[]
+    +graph: DependencyGraph
+  }
+  abstract class DependencyRule <<Handler>> {
+    -next: DependencyRule | null
+    +setNext(rule: DependencyRule): DependencyRule
+    +validate(c: DependencyCandidate): void
+    #{abstract} check(c: DependencyCandidate): void
+  }
+  class SelfDependencyRule
+  class SameProjectRule
+  class DuplicateDependencyRule
+  class StatusConsistencyRule
+  class CycleRule
+  class DependencyValidationChain {
+    -head: DependencyRule
+    +{static} defaultRules(): DependencyRule[]
+    +validate(c: DependencyCandidate): void
+  }
+  DependencyRule <|-- SelfDependencyRule
+  DependencyRule <|-- SameProjectRule
+  DependencyRule <|-- DuplicateDependencyRule
+  DependencyRule <|-- StatusConsistencyRule
+  DependencyRule <|-- CycleRule
+  DependencyRule "1" o-- "0..1" DependencyRule : next
+  DependencyValidationChain "1" o-- "1..*" DependencyRule
+  DependencyRule ..> DependencyCandidate
+  DependencyCandidate --> DependencyGraph
+}
+
+' =====================================================================
+package "Repositories (Veri Erişimi)" {
+  interface IUserRepository {
+    +findById(id): Promise<User | null>
+    +findByEmail(email): Promise<User | null>
+    +create(data): Promise<User>
+  }
+  interface IProjectRepository {
+    +findById(id): Promise<Project | null>
+    +findSummariesByMember(userId): Promise<ProjectSummary[]>
+    +create(data): Promise<Project>
+    +update(id, changes): Promise<Project>
+    +delete(id): Promise<void>
+  }
+  interface IProjectMemberRepository {
+    +find(projectId, userId): Promise<ProjectMember | null>
+    +listByProject(projectId): Promise<ProjectMemberView[]>
+    +add(projectId, userId, role): Promise<ProjectMember>
+    +remove(projectId, userId): Promise<void>
+  }
+  interface ITaskRepository <<Repository>> {
+    +findById(id): Promise<Task | null>
+    +findByProject(projectId): Promise<Task[]>
+    +create(data): Promise<Task>
+    +update(id, changes): Promise<Task>
+    +delete(id): Promise<void>
+  }
+  interface IDependencyRepository {
+    +findById(id): Promise<Dependency | null>
+    +findByProject(projectId): Promise<Dependency[]>
+    +create(data): Promise<Dependency>
+    +delete(id): Promise<void>
+  }
+  interface IActivityLogRepository {
+    +create(data): Promise<ActivityLog>
+    +findRecentByProject(projectId, limit): Promise<ActivityLog[]>
+  }
+  interface RepositoryFactory <<Abstract Factory>> {
+    +createUserRepository(): IUserRepository
+    +createProjectRepository(): IProjectRepository
+    +createProjectMemberRepository(): IProjectMemberRepository
+    +createTaskRepository(): ITaskRepository
+    +createDependencyRepository(): IDependencyRepository
+    +createActivityLogRepository(): IActivityLogRepository
+    +close(): Promise<void>
+  }
+  class MySqlRepositoryFactory
+  class InMemoryRepositoryFactory
+  class Database <<Singleton>> {
+    -{static} instance: Database
+    -pool: Pool
+    -Database(config: DatabaseConfig)
+    +{static} getInstance(config?): Database
+    +query<T>(sql, params): Promise<T[]>
+    +execute(sql, params): Promise<ResultSetHeader>
+    +close(): Promise<void>
+  }
+  class MySqlTaskRepository
+  class InMemoryTaskRepository
+  class InMemoryDataStore {
+    +users: User[]
+    +tasks: Task[]
+    +dependencies: Dependency[]
+    +nextId(): number
+  }
+  RepositoryFactory <|.. MySqlRepositoryFactory
+  RepositoryFactory <|.. InMemoryRepositoryFactory
+  MySqlRepositoryFactory --> "1" Database
+  MySqlRepositoryFactory ..> MySqlTaskRepository : <<create>>
+  InMemoryRepositoryFactory ..> InMemoryTaskRepository : <<create>>
+  InMemoryRepositoryFactory --> "1" InMemoryDataStore
+  ITaskRepository <|.. MySqlTaskRepository
+  ITaskRepository <|.. InMemoryTaskRepository
+  MySqlTaskRepository --> Database
+  InMemoryTaskRepository --> InMemoryDataStore
+  note bottom of MySqlTaskRepository : Diğer depolar (User, Project, Member,\nDependency, ActivityLog) aynı yapıda\nMySql* ve InMemory* olarak uygulanır.
+}
+
+' =====================================================================
+package "Services (Uygulama Katmanı)" {
+  class AuthService {
+    +register(input): Promise<AuthResult>
+    +login(input): Promise<AuthResult>
+    +getProfile(userId): Promise<PublicUser>
+  }
+  class ProjectService {
+    +listForUser(userId): Promise<ProjectSummary[]>
+    +create(actor, input): Promise<Project>
+    +update(actor, projectId, changes): Promise<Project>
+    +delete(actor, projectId): Promise<void>
+    +addMember(actor, projectId, email): Promise<ProjectMemberView>
+    +removeMember(actor, projectId, userId): Promise<void>
+  }
+  class ProjectAccessPolicy {
+    +assertMember(projectId, userId): Promise<ProjectMember>
+    +assertOwner(projectId, userId): Promise<ProjectMember>
+  }
+  class TaskService {
+    +list(projectId): Promise<Task[]>
+    +create(actor, projectId, input): Promise<Task>
+    +update(actor, projectId, taskId, input): Promise<Task>
+    +delete(actor, projectId, taskId): Promise<void>
+    +changeStatus(actor, projectId, taskId, action): Promise<Task>
+  }
+  class DependencyService {
+    +list(projectId): Promise<Dependency[]>
+    +add(actor, projectId, input): Promise<Dependency>
+    +remove(actor, projectId, dependencyId): Promise<void>
+  }
+  class ScheduleService <<Facade>> {
+    +listStrategies(): StrategyInfo[]
+    +analyze(projectId, strategy): Promise<ScheduleAnalysis>
+  }
+  class ActivityService {
+    +handle(event: DomainEvent): Promise<void>
+    +listRecent(projectId, limit): Promise<ActivityLog[]>
+  }
+  class KeyedLock {
+    -tails: Map<string, Promise>
+    +runExclusive<T>(key, work): Promise<T>
+  }
+  interface IPasswordHasher {
+    +hash(plain): Promise<string>
+    +compare(plain, hash): Promise<boolean>
+  }
+  interface ITokenService {
+    +sign(user: AuthUser): string
+    +verify(token: string): AuthUser
+  }
+  class BcryptPasswordHasher
+  class JwtTokenService
+  class SocketGateway {
+    -io: Server
+    +attach(): void
+    +handle(event: DomainEvent): void
+  }
+
+  IPasswordHasher <|.. BcryptPasswordHasher
+  ITokenService <|.. JwtTokenService
+  AuthService --> IUserRepository
+  AuthService --> IPasswordHasher
+  AuthService --> ITokenService
+  ProjectService --> IProjectRepository
+  ProjectService --> IProjectMemberRepository
+  ProjectService --> IUserRepository
+  ProjectService --> IEventPublisher
+  ProjectAccessPolicy --> IProjectRepository
+  ProjectAccessPolicy --> IProjectMemberRepository
+  TaskService --> ITaskRepository
+  TaskService --> IDependencyRepository
+  TaskService --> TaskStateMachine
+  TaskService --> IEventPublisher
+  TaskService --> KeyedLock
+  DependencyService --> ITaskRepository
+  DependencyService --> IDependencyRepository
+  DependencyService --> DependencyValidationChain
+  DependencyService --> IEventPublisher
+  DependencyService --> KeyedLock
+  DependencyService ..> DependencyGraphBuilder
+  ScheduleService --> ITaskRepository
+  ScheduleService --> IDependencyRepository
+  ScheduleService --> SchedulingStrategyFactory
+  ScheduleService --> CycleDetector
+  ScheduleService --> ParallelGroupAnalyzer
+  ScheduleService --> CriticalPathAnalyzer
+  ScheduleService ..> DependencyGraphBuilder
+  ActivityService --> IActivityLogRepository
+  EventSubscriber <|.. ActivityService
+  EventSubscriber <|.. SocketGateway
+  SocketGateway --> ITokenService
+  SocketGateway --> ProjectAccessPolicy
+}
+
+@enduml

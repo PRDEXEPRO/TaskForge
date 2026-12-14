@@ -1,0 +1,25 @@
+@startuml task-state-diagram
+title Durum Diyagramı — Görev yaşam döngüsü (State deseni)
+hide empty description
+
+[*] --> TODO : görev oluşturuldu
+
+TODO --> IN_PROGRESS : start\n[tüm ön koşullar DONE]
+TODO --> TODO : start\n[ön koşul eksik] / 422 hata
+
+IN_PROGRESS --> DONE : complete\n/ completedAt = şimdi
+IN_PROGRESS --> TODO : pause
+
+DONE --> IN_PROGRESS : reopen\n[hiçbir ardıl başlamamış]
+DONE --> DONE : reopen\n[ardıl başlamış] / 422 hata
+
+DONE --> [*] : görev silindi
+TODO --> [*] : görev silindi
+IN_PROGRESS --> [*] : görev silindi
+
+note right of TODO
+  Değişmez (invariant):
+  IN_PROGRESS veya DONE olan bir görevin
+  tüm ön koşulları DONE durumundadır.
+end note
+@enduml

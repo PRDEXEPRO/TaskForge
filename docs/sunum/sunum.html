@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>TaskForge — Proje Sunumu</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #0f172a; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc;
+    --indigo: #4f46e5; --indigo-soft: #eef2ff; --indigo-ink: #3730a3;
+    --teal: #0f766e; --teal-soft: #ccfbf1;
+    --amber: #b45309; --amber-soft: #fef3c7;
+    --rose: #be123c; --rose-soft: #ffe4e6;
+    --sky: #0369a1; --sky-soft: #e0f2fe;
+    --slate-soft: #f1f5f9;
+    --green: #15803d; --green-soft: #dcfce7;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #cbd5e1; }
+  body { font-family: "Segoe UI", "Segoe UI Variable", Arial, sans-serif; color: var(--text); counter-reset: slide; }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff;
+    padding: 46px 64px 54px; page-break-after: always; break-after: page; counter-increment: slide;
+    margin: 0 auto;
+  }
+  @media screen { .slide { margin: 0 auto 24px; box-shadow: 0 4px 20px rgba(0,0,0,.15); } }
+  .slide::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 6px; background: var(--indigo); }
+  .foot { position: absolute; left: 64px; right: 64px; bottom: 18px; display: flex; justify-content: space-between;
+          font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  .foot .pn::after { content: counter(slide) " / 27"; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--indigo); margin-bottom: 6px; }
+  h2 { font-size: 34px; line-height: 1.15; margin: 0 0 22px; color: var(--ink); font-weight: 700; }
+  h3 { font-size: 19px; margin: 0 0 8px; color: var(--ink); }
+  p { margin: 0 0 10px; font-size: 17px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 20px; }
+  li { font-size: 16.5px; line-height: 1.45; margin-bottom: 6px; }
+  li::marker { color: var(--indigo); }
+  .muted { color: var(--muted); }
+  .small, .small li { font-size: 14.5px; }
+  b, strong { color: var(--ink); }
+  code, .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .card.soft { background: var(--bg); }
+  .card h3 { font-size: 17px; }
+  .card p, .card li { font-size: 15px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; white-space: nowrap; }
+  .t-beh { background: var(--indigo-soft); color: var(--indigo-ink); }
+  .t-cre { background: var(--teal-soft); color: var(--teal); }
+  .t-str { background: var(--amber-soft); color: var(--amber); }
+  .t-arc { background: var(--rose-soft); color: var(--rose); }
+  .t-fe  { background: var(--sky-soft); color: var(--sky); }
+  .t-ok  { background: var(--green-soft); color: var(--green); }
+  pre.code { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font-family: "Cascadia Mono", Consolas, monospace;
+             font-size: 13.5px; line-height: 1.5; white-space: pre; overflow: hidden; }
+  pre.code .k { color: #c4b5fd; } pre.code .s { color: #86efac; } pre.code .c { color: #94a3b8; } pre.code .f { color: #7dd3fc; }
+  .why { border-left: 4px solid var(--indigo); background: var(--indigo-soft); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+  .why p, .why li { font-size: 15px; margin-bottom: 4px; }
+  .why .lbl { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--indigo-ink); margin-bottom: 4px; }
+  .gain { border-left-color: var(--green); background: var(--green-soft); }
+  .gain .lbl { color: var(--green); }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 9px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.35; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 2px solid var(--line); }
+  .kpis { display: grid; gap: 14px; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+  .kpi .v { font-size: 34px; font-weight: 800; color: var(--ink); line-height: 1.05; }
+  .kpi .l { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; margin: 0 6px 8px 0; background: #fff; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%;
+         background: var(--indigo); color: #fff; font-size: 13px; font-weight: 800; flex: none; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  table.big td { font-size: 17px; padding: 17px 12px; line-height: 1.45; }
+  table.tight td { padding: 4px 8px; font-size: 13px; }
+  .card.tight { padding: 10px 14px; } .card.tight p { font-size: 14px; margin-bottom: 0; }
+  .section { background: var(--ink); color: #fff; }
+  .section::before { background: var(--indigo); }
+</style>
+</head>
+<body>
+
+<!-- Ortak SVG işaretçileri (ok uçları) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="arrI" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4f46e5"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#475569" stroke-width="1.3"/></marker>
+    <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#475569" stroke-width="1.4"/></marker>
+  </defs>
+</svg>
+
+<!-- 1. KAPAK -->
+<section class="slide" style="padding:0; background:#0f172a; color:#fff;">
+  <div style="position:absolute; inset:0; background: radial-gradient(circle at 85% 20%, rgba(79,70,229,.55), transparent 45%), radial-gradient(circle at 10% 90%, rgba(15,118,110,.45), transparent 40%);"></div>
+  <svg style="position:absolute; right:60px; top:120px; opacity:.9" width="430" height="380" viewBox="0 0 430 380">
+    <g stroke="#a5b4fc" stroke-width="2.5" fill="none" marker-end="url(#arrI)">
+      <path d="M95,70 C150,70 150,40 205,40"/><path d="M95,70 C150,70 150,150 205,150"/>
+      <path d="M285,40 C330,40 330,110 370,110"/><path d="M285,150 C330,150 330,110 370,110"/>
+      <path d="M95,250 C180,250 200,260 205,260"/><path d="M285,260 C330,260 330,330 370,330"/>
+      <path d="M285,150 C320,150 330,300 370,320"/>
+    </g>
+    <g font-size="14" font-weight="700" text-anchor="middle">
+      <rect x="15" y="48" width="80" height="44" rx="10" fill="#4f46e5"/><text x="55" y="75" fill="#fff">A</text>
+      <rect x="205" y="18" width="80" height="44" rx="10" fill="#f59e0b"/><text x="245" y="45" fill="#0f172a">B</text>
+      <rect x="205" y="128" width="80" height="44" rx="10" fill="#f59e0b"/><text x="245" y="155" fill="#0f172a">C</text>
+      <rect x="370" y="88" width="56" height="44" rx="10" fill="#14b8a6"/><text x="398" y="115" fill="#0f172a">D</text>
+      <rect x="15" y="228" width="80" height="44" rx="10" fill="#334155"/><text x="55" y="255" fill="#fff">E</text>
+      <rect x="205" y="238" width="80" height="44" rx="10" fill="#334155"/><text x="245" y="265" fill="#fff">F</text>
+      <rect x="370" y="308" width="56" height="44" rx="10" fill="#14b8a6"/><text x="398" y="335" fill="#0f172a">G</text>
+    </g>
+  </svg>
+  <div style="position:absolute; left:72px; top:120px; width:700px;">
+    <div style="font-size:15px; font-weight:700; letter-spacing:.16em; color:#a5b4fc; text-transform:uppercase;">Yazılım Tasarımı ve Mimarisi · Dönem Projesi</div>
+    <div style="font-size:64px; font-weight:800; margin:18px 0 6px; letter-spacing:-.01em;">TaskForge</div>
+    <div style="font-size:31px; font-weight:600; line-height:1.25; color:#e2e8f0;">Görev Bağımlılığı ve<br>Akıllı İş Sıralama Sistemi</div>
+    <p style="font-size:18px; color:#cbd5e1; margin-top:22px; max-width:620px;">Görevler arası bağımlılıkları yöneten, yürütme sırasını otomatik belirleyen, döngüleri yakalayan ve paralel çalışılabilecek işleri gösteren gerçek zamanlı web uygulaması.</p>
+    <div style="margin-top:26px;">
+      <span class="pill" style="background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25)">React 18</span>
+      <span class="pill" style="background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25)">Node.js + Express + TypeScript</span>
+      <span class="pill" style="background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25)">MySQL 8</span>
+      <span class="pill" style="background:rgba(255,255,255,.08); color:#fff; border-color:rgba(255,255,255,.25)">Socket.IO</span>
+    </div>
+  </div>
+  <div style="position:absolute; left:72px; bottom:40px; font-size:14px; color:#94a3b8;">github.com/PRDEXEPRO/TaskForge</div>
+</section>
+
+<!-- 2. GÜNDEM -->
+<section class="slide">
+  <div class="kicker">Gündem</div>
+  <h2>Sunum akışı</h2>
+  <div class="grid g2" style="gap:14px 40px; margin-top:10px;">
+    <div class="row"><span class="num">1</span><div><h3>Problem ve gereksinimler</h3><p class="muted small">Neyi, kimin için çözüyoruz?</p></div></div>
+    <div class="row"><span class="num">5</span><div><h3>UML diyagramları</h3><p class="muted small">Sınıf diyagramı ve kullanım senaryoları</p></div></div>
+    <div class="row"><span class="num">2</span><div><h3>Teknoloji ve mimari</h3><p class="muted small">Katmanlı + olay güdümlü istemci–sunucu mimarisi</p></div></div>
+    <div class="row"><span class="num">6</span><div><h3>Algoritmalar ve örnek proje</h3><p class="muted small">Kahn, DFS, paralel aşamalar, kritik yol</p></div></div>
+    <div class="row"><span class="num" style="background:var(--amber)">3</span><div><h3>Tasarım desenleri — ana bölüm</h3><p class="muted small">15 desen: hangisi, nerede, kaç kez, neden?</p></div></div>
+    <div class="row"><span class="num">7</span><div><h3>Tasarım ilkeleri</h3><p class="muted small">SOLID, DRY, KISS, YAGNI, bağlılık ve uyum</p></div></div>
+    <div class="row"><span class="num" style="background:var(--amber)">4</span><div><h3>Desenlerin birlikte çalışması</h3><p class="muted small">Tek bir isteğin katmanlardan geçişi</p></div></div>
+    <div class="row"><span class="num">8</span><div><h3>Kalite, test ve canlı demo</h3><p class="muted small">63 test, güvenlik, sınırlılıklar</p></div></div>
+  </div>
+  <div class="why" style="margin-top:26px;"><p>Değerlendirmenin <b>%45</b>'i mimari ve tasarım desenlerine ayrıldığı için sunumun en büyük bölümü (slayt 6–17) bu konuya ayrılmıştır.</p></div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 3. PROBLEM -->
+<section class="slide">
+  <div class="kicker">1 · Problem tanımı</div>
+  <h2>Bağımlı görevlerin sırasını elle yönetmek zordur</h2>
+  <div class="grid g2" style="grid-template-columns: 1.05fr 1fr; gap:36px;">
+    <div>
+      <h3 style="color:var(--rose)">Bugünkü durum</h3>
+      <ul>
+        <li>Bir görev başka görevler bitmeden başlayamaz; bu ilişkiler genelde <b>kafada veya tabloda</b> tutulur.</li>
+        <li>Proje büyüdükçe <b>doğru başlama sırası</b> bulunamaz, yanlış işe başlanır.</li>
+        <li><b>Döngüsel bağımlılık</b> (A→B→C→A) fark edilmez; proje kilitlenir.</li>
+        <li>Aynı anda yapılabilecek işler görülmez; ekip <b>sırayla bekler</b>.</li>
+        <li>Projenin en erken ne zaman biteceği, hangi işin <b>geciktirilemeyeceği</b> bilinmez.</li>
+        <li>Bir üyenin yaptığı değişikliği diğerleri <b>sayfayı yenilemeden</b> görmez.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--green)">TaskForge'un çözümü</h3>
+      <div class="grid g2" style="gap:12px;">
+        <div class="card soft"><h3>Otomatik sıralama</h3><p>Topolojik sıralama + 3 farklı öncelik stratejisi</p></div>
+        <div class="card soft"><h3>Döngü engelleme</h3><p>Döngü yaratacak bağımlılık kaydedilmez, döngünün yolu gösterilir</p></div>
+        <div class="card soft"><h3>Paralel aşamalar</h3><p>Aynı anda yürütülebilecek görev grupları ve "hazır" görevler</p></div>
+        <div class="card soft"><h3>Kritik yol</h3><p>En erken bitiş süresi ve geciktirilemeyecek görevler (CPM)</p></div>
+        <div class="card soft" style="grid-column: span 2;"><h3>Gerçek zamanlı ekip çalışması</h3><p>Socket.IO ile proje odasındaki herkes değişikliği anında görür</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 4. GEREKSİNİMLER -->
+<section class="slide">
+  <div class="kicker">1 · Gereksinim analizi</div>
+  <h2>Fonksiyonel ve fonksiyonel olmayan gereksinimler</h2>
+  <div class="grid g2" style="grid-template-columns: 1.15fr 1fr; gap:30px;">
+    <div>
+      <table>
+        <tr><th style="width:56px">Kod</th><th>Fonksiyonel gereksinim</th></tr>
+        <tr><td><b>FR1</b></td><td>Kayıt olma, giriş yapma (JWT oturumu)</td></tr>
+        <tr><td><b>FR2</b></td><td>Proje oluşturma, düzenleme, silme; ekip üyesi ekleme/çıkarma (sahip / üye rolü)</td></tr>
+        <tr><td><b>FR3</b></td><td>Görev CRUD: başlık, açıklama, <b>öncelik</b>, <b>süre (saat)</b></td></tr>
+        <tr><td><b>FR4</b></td><td>Durum takibi: Yapılacak → Devam ediyor → Tamamlandı (kurallı geçişler)</td></tr>
+        <tr><td><b>FR5</b></td><td>Görevler arası bağımlılık ekleme/kaldırma; <b>döngü tespiti</b></td></tr>
+        <tr><td><b>FR6</b></td><td>Yürütme sırasının otomatik belirlenmesi (3 strateji)</td></tr>
+        <tr><td><b>FR7</b></td><td>Paralel görev grupları, hazır/bekleyen görevler, kritik yol</td></tr>
+        <tr><td><b>FR8</b></td><td>Gerçek zamanlı güncelleme ve etkinlik geçmişi</td></tr>
+      </table>
+    </div>
+    <div>
+      <table>
+        <tr><th>Fonksiyonel olmayan</th><th>Nasıl karşılandı?</th></tr>
+        <tr><td><b>Performans</b></td><td>Sıralama O((V+E)·log V); döngü ve CPM O(V+E)</td></tr>
+        <tr><td><b>Güvenlik</b></td><td>bcrypt, JWT, rol kontrolü, parametreli SQL, zod doğrulama</td></tr>
+        <tr><td><b>Tutarlılık</b></td><td>Proje bazlı kilit (KeyedLock); FK + UNIQUE kısıtları</td></tr>
+        <tr><td><b>Test edilebilirlik</b></td><td>DI + bellek içi depolar → MySQL'siz 63 test</td></tr>
+        <tr><td><b>Genişletilebilirlik</b></td><td>Yeni strateji / kural / abone eklemek mevcut kodu değiştirmez</td></tr>
+        <tr><td><b>Kullanılabilirlik</b></td><td>Türkçe arayüz, anlaşılır hata mesajları, bağımlılık grafiği</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 5. TEKNOLOJİ -->
+<section class="slide">
+  <div class="kicker">2 · Teknoloji yığını</div>
+  <h2>Her teknoloji bir ihtiyaca karşılık seçildi</h2>
+  <div class="grid g3" style="gap:16px;">
+    <div class="card"><span class="tag t-fe">İstemci</span><h3 style="margin-top:8px">React 18 + Vite + TypeScript</h3><p>Bileşen tabanlı arayüz, özel hook'lar ile mantığın görünümden ayrılması; Vite ile hızlı geliştirme.</p></div>
+    <div class="card"><span class="tag t-beh">Sunucu</span><h3 style="margin-top:8px">Node.js + Express + TypeScript (strict)</h3><p>İstemciyle aynı dil; katı tip denetimi derleme anında hataları yakalar. Express ara katman zinciri.</p></div>
+    <div class="card"><span class="tag t-cre">Veri</span><h3 style="margin-top:8px">MySQL 8 (mysql2)</h3><p>İlişkisel veri: yabancı anahtar, CASCADE silme, UNIQUE ile yinelenen bağımlılığı veritabanı da engeller.</p></div>
+    <div class="card"><span class="tag t-str">Gerçek zamanlı</span><h3 style="margin-top:8px">Socket.IO</h3><p>Proje başına oda (<code>project:{id}</code>), JWT ile bağlantı doğrulama, otomatik yeniden bağlanma.</p></div>
+    <div class="card"><span class="tag t-arc">Güvenlik & doğrulama</span><h3 style="margin-top:8px">JWT · bcrypt · zod</h3><p>Durumsuz oturum, tuzlanmış parola özeti, tüm girdilerin şema ile doğrulanması.</p></div>
+    <div class="card"><span class="tag t-ok">Kalite</span><h3 style="margin-top:8px">Vitest · Supertest · Docker</h3><p>Birim + uçtan uca API + gerçek soket testleri; MySQL tek komutla <code>docker compose</code> ile.</p></div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 6. MİMARİ -->
+<section class="slide">
+  <div class="kicker">2 · Yazılım mimarisi</div>
+  <h2>Katmanlı + olay güdümlü istemci–sunucu mimarisi</h2>
+  <svg width="1152" height="545" viewBox="0 0 1152 545">
+    <!-- İstemci -->
+    <rect x="0" y="0" width="270" height="470" rx="14" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="135" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0369a1">İSTEMCİ · React SPA</text>
+    <g font-size="13.5" text-anchor="middle" fill="#0f172a">
+      <rect x="20" y="48" width="230" height="52" rx="8" fill="#fff" stroke="#bae6fd"/><text x="135" y="70" font-weight="700">Sayfalar</text><text x="135" y="88" fill="#475569">Auth · Projeler · Proje</text>
+      <rect x="20" y="114" width="230" height="52" rx="8" fill="#fff" stroke="#bae6fd"/><text x="135" y="136" font-weight="700">Bileşenler</text><text x="135" y="154" fill="#475569">Plan · Graf · Görevler · Ekip</text>
+      <rect x="20" y="180" width="230" height="52" rx="8" fill="#fff" stroke="#bae6fd"/><text x="135" y="202" font-weight="700">Hook'lar + AuthContext</text><text x="135" y="220" fill="#475569">useProjectData · useProjectRealtime</text>
+      <rect x="64" y="300" width="186" height="52" rx="8" fill="#fff" stroke="#0369a1"/><text x="157" y="322" font-weight="700">HttpClient (Adapter)</text><text x="157" y="340" fill="#475569">REST + JWT başlığı</text>
+      <rect x="20" y="400" width="230" height="52" rx="8" fill="#fff" stroke="#0369a1"/><text x="135" y="422" font-weight="700">socket.io-client</text><text x="135" y="440" fill="#475569">proje odasına katılım</text>
+    </g>
+    <path d="M157,232 V300" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M40,232 V400" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+    <!-- Sunucu -->
+    <rect x="320" y="0" width="560" height="514" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="600" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">SUNUCU · Node.js + Express</text>
+    <g font-size="13.5" text-anchor="middle" fill="#0f172a">
+      <rect x="340" y="44" width="520" height="62" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+      <text x="600" y="68" font-weight="700" fill="#3730a3">API katmanı</text>
+      <text x="600" y="90" fill="#475569">routes · middleware zinciri (authenticate → yetki → zod) · 5 controller · errorHandler</text>
+
+      <rect x="340" y="128" width="520" height="62" rx="8" fill="#eef2ff" stroke="#a5b4fc"/>
+      <text x="600" y="152" font-weight="700" fill="#3730a3">Servis katmanı (iş kuralları)</text>
+      <text x="600" y="174" fill="#475569">Auth · Project · Task · Dependency · Schedule (Facade) · Activity</text>
+
+      <rect x="340" y="212" width="520" height="80" rx="8" fill="#ccfbf1" stroke="#5eead4"/>
+      <text x="600" y="236" font-weight="700" fill="#0f766e">Domain · Graph · Validation (saf mantık, dışa bağımlılık yok)</text>
+      <text x="600" y="258" fill="#475569">Varlıklar · TaskStateMachine · DependencyGraph · CycleDetector</text>
+      <text x="600" y="278" fill="#475569">Sıralama stratejileri · ParallelGroup / CriticalPath · Kural zinciri</text>
+
+      <rect x="340" y="314" width="520" height="56" rx="8" fill="#fef3c7" stroke="#fcd34d"/>
+      <text x="600" y="337" font-weight="700" fill="#b45309">Repository arayüzleri (6 adet) ← RepositoryFactory</text>
+      <text x="600" y="357" fill="#475569">Servisler yalnızca bu arayüzleri bilir</text>
+
+      <rect x="340" y="392" width="250" height="56" rx="8" fill="#fff" stroke="#fcd34d"/>
+      <text x="465" y="415" font-weight="700">MySql*Repository (6)</text><text x="465" y="435" fill="#475569">Database (Singleton havuz)</text>
+      <rect x="610" y="392" width="250" height="56" rx="8" fill="#fff" stroke="#fcd34d"/>
+      <text x="735" y="415" font-weight="700">InMemory*Repository (6)</text><text x="735" y="435" fill="#475569">test + MySQL'siz demo</text>
+      <rect x="340" y="466" width="250" height="40" rx="8" fill="#334155"/>
+      <text x="465" y="491" font-weight="700" fill="#fff">MySQL 8</text>
+      <text x="735" y="491" fill="#64748b">DB_DRIVER=mysql | memory</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)">
+      <path d="M600,106 V128"/><path d="M600,190 V212"/><path d="M600,292 V314"/><path d="M465,370 V392"/><path d="M735,370 V392"/><path d="M465,448 V466"/>
+    </g>
+
+    <!-- Olay tarafı -->
+    <rect x="920" y="128" width="232" height="62" rx="8" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+    <text x="1036" y="152" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3730a3">InMemoryEventBus</text>
+    <text x="1036" y="173" text-anchor="middle" font-size="13" fill="#475569">Observer · 10 olay türü</text>
+    <rect x="910" y="240" width="118" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="969" y="263" text-anchor="middle" font-size="13" font-weight="700">SocketGateway</text>
+    <text x="969" y="283" text-anchor="middle" font-size="11.5" fill="#475569">oda: project:{id}</text>
+    <rect x="1036" y="240" width="116" height="56" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="1094" y="263" text-anchor="middle" font-size="13" font-weight="700">ActivityService</text>
+    <text x="1094" y="283" text-anchor="middle" font-size="11.5" fill="#475569">etkinlik geçmişi</text>
+    <path d="M860,159 H920" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrI)"/>
+    <text x="890" y="150" text-anchor="middle" font-size="12" fill="#4f46e5">publish</text>
+    <path d="M969,190 V240" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrI)"/>
+    <path d="M1094,190 V240" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrI)"/>
+
+    <!-- İstemci-sunucu bağlantıları -->
+    <path d="M250,326 C300,326 300,75 340,75" stroke="#0369a1" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+    <text x="292" y="262" font-size="12" fill="#0369a1" font-weight="700" transform="rotate(-90 292 262)">HTTP /api (JSON)</text>
+    <path d="M969,296 V533 H135 V452" stroke="#0369a1" stroke-width="2.2" fill="none" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+    <text x="900" y="527" font-size="12.5" fill="#0369a1" font-weight="700" text-anchor="end">Socket.IO "project:event" (sunucu → tüm proje üyeleri)</text>
+  </svg>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 7. MİMARİ KARARLAR -->
+<section class="slide">
+  <div class="kicker">2 · Mimari seçimin gerekçesi</div>
+  <h2>Neden bu mimari? Alternatifler neden seçilmedi?</h2>
+  <div class="grid g3" style="gap:16px;">
+    <div class="card"><span class="tag t-beh">Katmanlı mimari</span>
+      <ul class="small" style="margin-top:10px;">
+        <li>Her katmanın tek sorumluluğu var: HTTP ↔ iş kuralı ↔ algoritma ↔ veri.</li>
+        <li><b>Bağımlılık kuralı:</b> oklar yalnızca aşağı/içe; graf algoritmaları Express'i, MySQL'i bilmez.</li>
+        <li>Algoritmalar saf olduğu için tek başına test edilir.</li>
+      </ul></div>
+    <div class="card"><span class="tag t-str">Olay güdümlü (event-driven)</span>
+      <ul class="small" style="margin-top:10px;">
+        <li>Servisler yalnızca "ne oldu" der: <code>task.created</code>.</li>
+        <li>Socket.IO ve etkinlik geçmişi bu olaylara abone olur; servisler onları <b>tanımaz</b>.</li>
+        <li>Yeni tepki (ör. e-posta) eklemek = yeni abone.</li>
+      </ul></div>
+    <div class="card"><span class="tag t-fe">İstemci–sunucu (SPA + REST)</span>
+      <ul class="small" style="margin-top:10px;">
+        <li>Komutlar REST ile, bildirimler Socket.IO ile: <b>iki kanal, iki görev</b>.</li>
+        <li>Arayüz ile sunucu bağımsız geliştirilir ve dağıtılır.</li>
+        <li>Durumsuz JWT → yatay ölçeklemeye uygun.</li>
+      </ul></div>
+  </div>
+  <h3 style="margin-top:24px;">Değerlendirilen alternatifler</h3>
+  <table>
+    <tr><th style="width:230px">Alternatif</th><th>Neden seçilmedi?</th></tr>
+    <tr><td><b>Mikroservisler</b></td><td>Tek ekip, tek alan (proje–görev–bağımlılık sıkı ilişkili). Ağ, dağıtık işlem ve operasyon maliyeti getirir → <b>YAGNI</b>.</td></tr>
+    <tr><td><b>Tek katmanlı MVC (iş mantığı controller'da)</b></td><td>Döngü kontrolü ve sıralama controller'a gömülürdü; test etmek ve yeniden kullanmak zorlaşırdı.</td></tr>
+    <tr><td><b>Hexagonal / Clean Architecture (tam)</b></td><td><b>Kısmen benimsendi:</b> repository arayüzleri "port", MySQL/bellek "adaptör". Her katman için ayrı DTO/eşleyici eklemek bu ölçekte gereksiz → <b>KISS</b>.</td></tr>
+  </table>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 8. DESEN HARİTASI -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">3 · Tasarım desenleri</div>
+  <h2 style="margin-bottom:12px;">15 tasarım deseni: nerede, kaç kez, neden?</h2>
+  <table class="tight">
+    <tr><th style="width:24px">#</th><th style="width:180px">Desen</th><th style="width:108px">Tür</th><th style="width:300px">Nerede (sınıf / dosya)</th><th style="width:215px">Kaç kez</th><th>Neden?</th></tr>
+    <tr><td>1</td><td><b>Strategy</b></td><td><span class="tag t-beh">Davranışsal</span></td><td><code>ISchedulingStrategy</code></td><td>3 somut strateji</td><td>Sıralama ölçütü çalışma anında seçilir</td></tr>
+    <tr><td>2</td><td><b>Template Method</b></td><td><span class="tag t-beh">Davranışsal</span></td><td><code>KahnSchedulingStrategy</code> · <code>DependencyRule</code></td><td>2 şablon → 8 alt sınıf</td><td>Algoritma iskeleti tek yerde, adımlar alt sınıfta</td></tr>
+    <tr><td>3</td><td><b>Chain of Responsibility</b></td><td><span class="tag t-beh">Davranışsal</span></td><td><code>DependencyValidationChain</code></td><td>5 kural (+ Express middleware)</td><td>Kurallar bağımsız eklenir, sırası değiştirilir</td></tr>
+    <tr><td>4</td><td><b>State</b></td><td><span class="tag t-beh">Davranışsal</span></td><td><code>TaskStateMachine</code></td><td>3 durum sınıfı, 4 eylem</td><td>Geçiş kuralları if-else yerine durum sınıfında</td></tr>
+    <tr><td>5</td><td><b>Observer</b></td><td><span class="tag t-beh">Davranışsal</span></td><td><code>InMemoryEventBus</code></td><td>10 olay, 10 yayın, 2 abone</td><td>Servisler Socket.IO'yu bilmez</td></tr>
+    <tr><td>6</td><td><b>Factory (kayıt tabanlı)</b></td><td><span class="tag t-cre">Yaratımsal</span></td><td><code>SchedulingStrategyFactory</code></td><td>1 fabrika, 3 kayıt</td><td>Yeni strateji = 1 satır <code>register</code></td></tr>
+    <tr><td>7</td><td><b>Abstract Factory</b></td><td><span class="tag t-cre">Yaratımsal</span></td><td><code>RepositoryFactory</code></td><td>2 aile × 6 ürün = 12 depo</td><td>MySQL ↔ bellek tek ayarla değişir</td></tr>
+    <tr><td>8</td><td><b>Builder</b></td><td><span class="tag t-cre">Yaratımsal</span></td><td><code>DependencyGraphBuilder</code></td><td>2 kullanım yeri</td><td>Grafı adım adım, tutarlı kurar</td></tr>
+    <tr><td>9</td><td><b>Singleton</b></td><td><span class="tag t-cre">Yaratımsal</span></td><td><code>Database</code></td><td>1</td><td>Tek MySQL bağlantı havuzu</td></tr>
+    <tr><td>10</td><td><b>Facade</b></td><td><span class="tag t-str">Yapısal</span></td><td><code>ScheduleService</code></td><td>5 alt sistemi gizler</td><td>Controller tek çağrı yapar</td></tr>
+    <tr><td>11</td><td><b>Adapter</b></td><td><span class="tag t-str">Yapısal</span></td><td><code>HttpClient</code> (frontend)</td><td>22 API çağrısının tamamı</td><td><code>fetch</code> → tipli API + <code>ApiError</code></td></tr>
+    <tr><td>12</td><td><b>Repository</b></td><td><span class="tag t-arc">Mimari</span></td><td><code>I*Repository</code></td><td>6 arayüz, 12 uygulama</td><td>İş mantığı SQL bilmez</td></tr>
+    <tr><td>13</td><td><b>Dependency Injection</b></td><td><span class="tag t-arc">Mimari</span></td><td><code>container.ts</code> (Composition Root)</td><td>1 kök, 9 bileşen + 6 depo</td><td>Test edilebilirlik, gevşek bağlılık</td></tr>
+    <tr><td>14</td><td><b>Provider (Context)</b></td><td><span class="tag t-fe">React</span></td><td><code>AuthContext</code></td><td>1 sağlayıcı, 4 tüketici</td><td>Oturum bilgisi prop zinciri olmadan</td></tr>
+    <tr><td>15</td><td><b>Custom Hook</b></td><td><span class="tag t-fe">React</span></td><td><code>useProjectData</code> · <code>…Realtime</code> · <code>useToasts</code></td><td>3 hook</td><td>Veri/olay mantığı görünümden ayrı</td></tr>
+  </table>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 9. SAYILARLA DESENLER -->
+<section class="slide">
+  <div class="kicker">3 · Tasarım desenleri sayılarla</div>
+  <h2>Desenler kodun ne kadarına yayılıyor?</h2>
+  <div class="grid" style="grid-template-columns: 1.35fr 1fr; gap:36px;">
+    <div>
+      <p class="muted" style="font-size:14.5px; margin-bottom:12px;">Her desene katılan sınıf ve arayüz sayısı (backend)</p>
+      <div id="bars"></div>
+    </div>
+    <div>
+      <div class="kpis" style="grid-template-columns: 1fr 1fr;">
+        <div class="kpi"><div class="v">15</div><div class="l">farklı tasarım deseni</div></div>
+        <div class="kpi"><div class="v">60</div><div class="l">sınıf (backend)</div></div>
+        <div class="kpi"><div class="v">48</div><div class="l">arayüz / tip sözleşmesi</div></div>
+        <div class="kpi"><div class="v">10</div><div class="l">olay türü (Observer)</div></div>
+      </div>
+      <h3 style="margin-top:22px;">Kategoriye göre dağılım</h3>
+      <div style="display:flex; height:30px; border-radius:8px; overflow:hidden; font-size:13px; font-weight:700; color:#fff; margin-bottom:10px;">
+        <div style="width:33.3%; background:#4f46e5; display:flex; align-items:center; justify-content:center;">5</div>
+        <div style="width:26.7%; background:#0f766e; display:flex; align-items:center; justify-content:center;">4</div>
+        <div style="width:13.3%; background:#b45309; display:flex; align-items:center; justify-content:center;">2</div>
+        <div style="width:13.3%; background:#be123c; display:flex; align-items:center; justify-content:center;">2</div>
+        <div style="width:13.4%; background:#0369a1; display:flex; align-items:center; justify-content:center;">2</div>
+      </div>
+      <div style="font-size:13.5px; line-height:1.9;">
+        <span class="tag t-beh">Davranışsal 5</span> <span class="tag t-cre">Yaratımsal 4</span> <span class="tag t-str">Yapısal 2</span>
+        <span class="tag t-arc">Mimari 2</span> <span class="tag t-fe">React 2</span>
+      </div>
+      <div class="why" style="margin-top:16px;"><p>GoF'un üç kategorisinin (yaratımsal, yapısal, davranışsal) hepsinden desen kullanıldı; her biri <b>somut bir problemi</b> çözdüğü için eklendi, "desen olsun diye" eklenmedi.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 10. STRATEGY + TEMPLATE + FACTORY -->
+<section class="slide">
+  <div class="kicker">3 · Desen 1, 2, 6 — Strategy + Template Method + Factory</div>
+  <h2>Yürütme sırası: aynı algoritma, değiştirilebilir ölçüt</h2>
+  <div class="grid" style="grid-template-columns: 650px 1fr; gap:28px;">
+    <svg width="650" height="470" viewBox="0 0 650 470">
+      <g font-size="13" fill="#0f172a">
+        <!-- ScheduleService -->
+        <rect x="470" y="10" width="170" height="54" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+        <text x="555" y="32" text-anchor="middle" font-weight="700">ScheduleService</text><text x="555" y="51" text-anchor="middle" fill="#475569">bağlam (context)</text>
+        <!-- Interface -->
+        <g transform="translate(-15,0)">
+        <rect x="200" y="10" width="240" height="84" rx="6" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="320" y="28" text-anchor="middle" font-size="11.5" fill="#4f46e5">«interface»</text>
+        <text x="320" y="46" text-anchor="middle" font-weight="700">ISchedulingStrategy</text>
+        <line x1="200" y1="54" x2="440" y2="54" stroke="#4f46e5"/>
+        <text x="212" y="73">+ type, label, description</text>
+        <text x="212" y="89">+ schedule(graph): ExecutionStep[]</text>
+        </g>
+        <!-- Factory -->
+        <rect x="0" y="140" width="185" height="92" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+        <text x="92" y="162" text-anchor="middle" font-weight="700">SchedulingStrategyFactory</text>
+        <line x1="0" y1="172" x2="185" y2="172" stroke="#0f766e"/>
+        <text x="10" y="191">+ withDefaults()</text><text x="10" y="208">+ register(type, creator)</text><text x="10" y="225">+ create(type)</text>
+        <!-- Abstract -->
+        <rect x="200" y="150" width="240" height="118" rx="6" fill="#fff" stroke="#4f46e5"/>
+        <text x="320" y="168" text-anchor="middle" font-size="11.5" fill="#4f46e5">«abstract»</text>
+        <text x="320" y="186" text-anchor="middle" font-weight="700" font-style="italic">KahnSchedulingStrategy</text>
+        <line x1="200" y1="196" x2="440" y2="196" stroke="#4f46e5"/>
+        <text x="212" y="215">+ schedule()   <tspan fill="#b45309">«şablon metot»</tspan></text>
+        <text x="212" y="235"># prepare(graph)   <tspan fill="#0f766e">«kanca»</tspan></text>
+        <text x="212" y="255" font-style="italic"># compare(a, b)   <tspan fill="#be123c">«soyut»</tspan></text>
+        <!-- concrete -->
+        <rect x="20" y="340" width="190" height="72" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="115" y="362" text-anchor="middle" font-weight="700">PriorityFirst</text><line x1="20" y1="372" x2="210" y2="372" stroke="#cbd5e1"/>
+        <text x="30" y="392"># compare(): önce öncelik</text>
+        <rect x="225" y="340" width="190" height="72" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="320" y="362" text-anchor="middle" font-weight="700">ShortestDurationFirst</text><line x1="225" y1="372" x2="415" y2="372" stroke="#cbd5e1"/>
+        <text x="235" y="392"># compare(): kısa süre</text>
+        <rect x="430" y="340" width="200" height="90" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="530" y="362" text-anchor="middle" font-weight="700">CriticalPathFirst</text><line x1="430" y1="372" x2="630" y2="372" stroke="#cbd5e1"/>
+        <text x="440" y="392"># prepare(): kalan yol hesabı</text><text x="440" y="412"># compare(): uzun yol önce</text>
+      </g>
+      <path d="M470,37 H425" stroke="#475569" stroke-width="1.5" marker-end="url(#open)"/>
+      <text x="448" y="30" text-anchor="middle" font-size="10.5" fill="#475569">kullanır</text>
+      <path d="M320,150 V94" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+      <path d="M115,340 V300 H320 V268" stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#tri)"/>
+      <path d="M320,340 V268" stroke="#475569" stroke-width="1.5"/>
+      <path d="M530,340 V300 H320" stroke="#475569" stroke-width="1.5" fill="none"/>
+      <path d="M185,186 C200,186 190,94 230,94" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrG)"/>
+      <text x="150" y="125" font-size="11.5" fill="#0f766e">«oluşturur»</text>
+      <text x="0" y="460" font-size="12" fill="#64748b">Kesikli üçgen: arayüz gerçekleştirme · Düz üçgen: kalıtım</text>
+    </svg>
+    <div>
+      <div class="why"><div class="lbl">Problem</div><p>Kullanıcı "en önemli iş önce", "kısa iş önce" ya da "kritik yol önce" sıralaması isteyebilir. Hepsi aynı Kahn algoritmasıdır; yalnızca <b>eşitlik durumunda hangi görevin seçileceği</b> değişir.</p></div>
+      <div class="why" style="margin-top:10px;"><div class="lbl">Çözüm</div>
+        <ul class="small"><li><b>Strategy:</b> ölçüt ayrı nesnede, çalışma anında seçilir (<code>?strategy=…</code>).</li>
+        <li><b>Template Method:</b> kuyruk, bağımlılık sayacı, döngü kontrolü bir kez yazıldı; alt sınıf yalnızca <code>compare()</code> yazar.</li>
+        <li><b>Factory:</b> tür adından nesne üretir, bilinmeyen türde 400 döner.</li></ul></div>
+      <pre class="code" style="margin-top:10px;"><span class="k">return new</span> <span class="f">SchedulingStrategyFactory</span>()
+  .<span class="f">register</span>(PRIORITY, () =&gt; <span class="k">new</span> PriorityFirstStrategy())
+  .<span class="f">register</span>(SHORTEST_DURATION, () =&gt; <span class="k">new</span> …)
+  .<span class="f">register</span>(CRITICAL_PATH, () =&gt; <span class="k">new</span> …);</pre>
+      <div class="why gain" style="margin-top:10px;"><div class="lbl">Kazanç</div><p>Yeni strateji = 1 sınıf + 1 satır. Mevcut kod değişmez (<b>OCP</b>).</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 11. CHAIN OF RESPONSIBILITY -->
+<section class="slide">
+  <div class="kicker">3 · Desen 3 — Chain of Responsibility (+ Template Method)</div>
+  <h2>Bağımlılık eklemeden önce 5 kural sırayla denetlenir</h2>
+  <svg width="1152" height="215" viewBox="0 0 1152 215">
+    <g font-size="13" text-anchor="middle" fill="#0f172a">
+      <rect x="0" y="20" width="168" height="150" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="84" y="46" font-weight="700" fill="#3730a3">1 · SelfDependency</text>
+      <text x="84" y="76">Görev kendine</text><text x="84" y="94">bağımlı olamaz</text>
+      <text x="84" y="150" fill="#be123c" font-weight="700">400 Validation</text>
+
+      <rect x="196" y="20" width="168" height="150" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="280" y="46" font-weight="700" fill="#3730a3">2 · SameProject</text>
+      <text x="280" y="76">İki görev aynı</text><text x="280" y="94">projede olmalı</text>
+      <text x="280" y="150" fill="#be123c" font-weight="700">400 Validation</text>
+
+      <rect x="392" y="20" width="168" height="150" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="476" y="46" font-weight="700" fill="#3730a3">3 · Duplicate</text>
+      <text x="476" y="76">Aynı bağımlılık</text><text x="476" y="94">iki kez eklenemez</text>
+      <text x="476" y="150" fill="#be123c" font-weight="700">409 Conflict</text>
+
+      <rect x="588" y="20" width="168" height="150" rx="10" fill="#eef2ff" stroke="#4f46e5"/>
+      <text x="672" y="46" font-weight="700" fill="#3730a3">4 · StatusConsistency</text>
+      <text x="672" y="76">Başlamış görev,</text><text x="672" y="94">bitmemiş göreve</text><text x="672" y="112">bağlanamaz</text>
+      <text x="672" y="150" fill="#be123c" font-weight="700">409 Conflict</text>
+
+      <rect x="784" y="20" width="168" height="150" rx="10" fill="#fef3c7" stroke="#d97706"/>
+      <text x="868" y="46" font-weight="700" fill="#b45309">5 · Cycle</text>
+      <text x="868" y="76">Yeni kenar döngü</text><text x="868" y="94">oluşturuyor mu?</text><text x="868" y="112">(BFS ile yol ara)</text>
+      <text x="868" y="150" fill="#be123c" font-weight="700">409 CYCLE_DETECTED</text>
+
+      <rect x="980" y="55" width="172" height="80" rx="10" fill="#dcfce7" stroke="#15803d"/>
+      <text x="1066" y="88" font-weight="700" fill="#15803d">✓ Kaydet</text><text x="1066" y="108" fill="#15803d">+ olay yayınla</text>
+    </g>
+    <g stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrI)">
+      <path d="M168,95 H196"/><path d="M364,95 H392"/><path d="M560,95 H588"/><path d="M756,95 H784"/><path d="M952,95 H980"/>
+    </g>
+    <text x="0" y="205" font-size="13" fill="#64748b">Sıralama bilinçli: ucuz kontroller önce (O(1)), en pahalı olan döngü araması (O(V+E)) en sonda. Bir kural hata fırlatırsa zincir orada durur.</text>
+  </svg>
+  <div class="grid" style="grid-template-columns: 1fr 1fr; gap:24px; margin-top:12px;">
+    <pre class="code"><span class="k">export abstract class</span> <span class="f">DependencyRule</span> {
+  <span class="k">private</span> next: DependencyRule | <span class="k">null</span> = <span class="k">null</span>;
+
+  <span class="f">setNext</span>(rule) { <span class="k">this</span>.next = rule; <span class="k">return</span> rule; }
+
+  <span class="c">// Template Method: sabit iskelet</span>
+  <span class="f">validate</span>(candidate): <span class="k">void</span> {
+    <span class="k">this</span>.<span class="f">check</span>(candidate);
+    <span class="k">this</span>.next?.<span class="f">validate</span>(candidate);
+  }
+  <span class="k">protected abstract</span> <span class="f">check</span>(candidate): <span class="k">void</span>;
+}</pre>
+    <div>
+      <div class="why"><div class="lbl">Neden?</div><p>Tek bir dev <code>if</code> bloğu yerine her kural kendi sınıfında (<b>SRP</b>). Kural eklemek/çıkarmak/sıralamak zincir listesini değiştirmek kadar kolay; her kural tek başına test edilir (7 test).</p></div>
+      <div class="why" style="margin-top:10px;"><div class="lbl">İkinci kullanım: Express</div><p><code>authenticate → requireProjectAccess → validate(zod) → controller → errorHandler</code> zinciri de aynı fikirdir.</p></div>
+      <div class="why gain" style="margin-top:10px;"><div class="lbl">Kullanıcıya etkisi</div><p>Döngüde hata mesajı yolu gösterir: <b>"Canlıya alma → Backend API → Entegrasyon testleri → Canlıya alma"</b></p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 12. STATE -->
+<section class="slide">
+  <div class="kicker">3 · Desen 4 — State</div>
+  <h2>Görev yaşam döngüsü: geçiş kuralları durum sınıflarında</h2>
+  <div class="grid" style="grid-template-columns: 720px 1fr; gap:28px;">
+    <svg width="720" height="430" viewBox="0 0 720 430">
+      <circle cx="30" cy="180" r="10" fill="#0f172a"/>
+      <path d="M40,180 H78" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+      <g font-size="14" text-anchor="middle">
+        <rect x="80" y="145" width="150" height="70" rx="35" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+        <text x="155" y="175" font-weight="800" fill="#0f172a">TODO</text><text x="155" y="195" fill="#475569" font-size="12.5">Yapılacak</text>
+        <rect x="320" y="145" width="170" height="70" rx="35" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+        <text x="405" y="175" font-weight="800" fill="#3730a3">IN_PROGRESS</text><text x="405" y="195" fill="#475569" font-size="12.5">Devam ediyor</text>
+        <rect x="570" y="145" width="140" height="70" rx="35" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+        <text x="640" y="175" font-weight="800" fill="#15803d">DONE</text><text x="640" y="195" fill="#475569" font-size="12.5">Tamamlandı</text>
+      </g>
+      <g stroke-width="2" fill="none">
+        <path d="M190,145 C220,70 300,70 350,140" stroke="#4f46e5" marker-end="url(#arrI)"/>
+        <path d="M350,215 C300,290 220,290 190,218" stroke="#475569" marker-end="url(#arr)"/>
+        <path d="M460,145 C500,80 570,80 610,140" stroke="#15803d" marker-end="url(#arrG)"/>
+        <path d="M610,215 C570,290 500,290 460,218" stroke="#d97706" marker-end="url(#arrA)"/>
+      </g>
+      <g font-size="13">
+        <text x="270" y="60" text-anchor="middle" font-weight="700" fill="#3730a3">start</text>
+        <text x="270" y="78" text-anchor="middle" fill="#475569">[tüm önkoşullar DONE]</text>
+        <text x="270" y="300" text-anchor="middle" font-weight="700" fill="#334155">pause</text>
+        <text x="535" y="72" text-anchor="middle" font-weight="700" fill="#15803d">complete</text>
+        <text x="535" y="300" text-anchor="middle" font-weight="700" fill="#b45309">reopen</text>
+        <text x="535" y="318" text-anchor="middle" fill="#475569">[bağımlı görevler başlamamış]</text>
+      </g>
+      <rect x="40" y="350" width="660" height="66" rx="10" fill="#ffe4e6" stroke="#fda4af"/>
+      <text x="60" y="377" font-size="13.5" font-weight="700" fill="#be123c">Geçersiz geçiş → 422 InvalidStateTransitionError</text>
+      <text x="60" y="399" font-size="13" fill="#475569">Örn. TODO → complete, DONE → start ya da önkoşulu bitmemiş görevi başlatmak</text>
+    </svg>
+    <div>
+      <pre class="code" style="font-size:12.8px;"><span class="k">abstract class</span> <span class="f">BaseTaskState</span> {
+  <span class="c">// varsayılan: her eylem geçersiz</span>
+  <span class="f">start</span>()    { <span class="k">throw</span> <span class="k">this</span>.<span class="f">invalid</span>(START); }
+  <span class="f">complete</span>() { <span class="k">throw</span> <span class="k">this</span>.<span class="f">invalid</span>(COMPLETE); }
+  …
+}
+<span class="k">class</span> <span class="f">TodoState</span> <span class="k">extends</span> BaseTaskState {
+  <span class="f">start</span>(ctx) {
+    <span class="k">if</span> (ctx.prerequisites.<span class="f">some</span>(notDone))
+      <span class="k">throw new</span> InvalidStateTransitionError(…);
+    <span class="k">return</span> TaskStatus.IN_PROGRESS;
+  }
+}</pre>
+      <div class="why" style="margin-top:12px;"><div class="lbl">Neden?</div><p>Durum × eylem kombinasyonu (3 × 4 = 12) <code>switch</code> içinde dağılırdı. Her durum yalnızca <b>izin verdiği</b> eylemi tanımlar; geri kalanı taban sınıf reddeder.</p></div>
+      <div class="why gain" style="margin-top:10px;"><div class="lbl">Garanti edilen kural</div><p>Devam eden veya biten her görevin tüm önkoşulları tamamlanmıştır. Bu kural hem State hem de StatusConsistency kuralı ile korunur.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 13. OBSERVER -->
+<section class="slide">
+  <div class="kicker">3 · Desen 5 — Observer (olay yolu)</div>
+  <h2>Gerçek zamanlı güncellemeler: servisler Socket.IO'yu tanımaz</h2>
+  <svg width="1152" height="300" viewBox="0 0 1152 300">
+    <g font-size="13.5" text-anchor="middle" fill="#0f172a">
+      <text x="100" y="18" font-size="12" font-weight="700" fill="#64748b">YAYINCILAR (Subject)</text>
+      <rect x="0" y="34" width="200" height="56" rx="8" fill="#fff" stroke="#64748b"/><text x="100" y="58" font-weight="700">ProjectService</text><text x="100" y="77" font-size="12" fill="#475569">4 olay</text>
+      <rect x="0" y="110" width="200" height="56" rx="8" fill="#fff" stroke="#64748b"/><text x="100" y="134" font-weight="700">TaskService</text><text x="100" y="153" font-size="12" fill="#475569">4 olay</text>
+      <rect x="0" y="186" width="200" height="56" rx="8" fill="#fff" stroke="#64748b"/><text x="100" y="210" font-weight="700">DependencyService</text><text x="100" y="229" font-size="12" fill="#475569">2 olay</text>
+
+      <rect x="330" y="88" width="250" height="100" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+      <text x="455" y="116" font-weight="800" fill="#3730a3">InMemoryEventBus</text>
+      <text x="455" y="138" font-size="12.5" fill="#475569">IEventPublisher.publish(event)</text>
+      <text x="455" y="157" font-size="12.5" fill="#475569">subscribe(subscriber)</text>
+      <text x="455" y="176" font-size="12" fill="#be123c">hatalı abone diğerlerini durdurmaz</text>
+
+      <text x="805" y="18" font-size="12" font-weight="700" fill="#64748b">ABONELER (Observer)</text>
+      <rect x="710" y="34" width="190" height="66" rx="8" fill="#fff" stroke="#4f46e5"/><text x="805" y="60" font-weight="700">SocketGateway</text><text x="805" y="80" font-size="12" fill="#475569">io.to("project:{id}")</text>
+      <rect x="710" y="176" width="190" height="66" rx="8" fill="#fff" stroke="#4f46e5"/><text x="805" y="202" font-weight="700">ActivityService</text><text x="805" y="222" font-size="12" fill="#475569">etkinlik kaydı</text>
+
+      <rect x="980" y="34" width="172" height="66" rx="8" fill="#e0f2fe" stroke="#0369a1"/><text x="1066" y="58" font-weight="700" fill="#0369a1">Tarayıcılar</text><text x="1066" y="78" font-size="12" fill="#475569">useProjectRealtime</text><text x="1066" y="94" font-size="12" fill="#475569">yenile + bildirim</text>
+      <rect x="980" y="176" width="172" height="66" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="1066" y="202" font-weight="700" fill="#b45309">activity_logs</text><text x="1066" y="222" font-size="12" fill="#475569">depo (MySQL)</text>
+    </g>
+    <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arr)">
+      <path d="M200,62 C270,62 270,120 330,120"/><path d="M200,138 H330"/><path d="M200,214 C270,214 270,158 330,158"/>
+    </g>
+    <g stroke="#4f46e5" stroke-width="2" fill="none" marker-end="url(#arrI)">
+      <path d="M580,120 C650,120 650,67 710,67"/><path d="M580,158 C650,158 650,209 710,209"/>
+      <path d="M900,67 H980"/><path d="M900,209 H980"/>
+    </g>
+    <text x="645" y="270" font-size="12.5" fill="#64748b" text-anchor="middle">Yeni bir tepki (ör. e-posta bildirimi) = yeni abone sınıfı + container'da 1 satır subscribe</text>
+  </svg>
+  <div class="grid g2" style="gap:24px; margin-top:4px;">
+    <div class="card soft"><h3>10 olay türü</h3><p class="mono" style="font-size:13px; line-height:1.7;">project.updated · project.deleted · member.added · member.removed · task.created · task.updated · task.deleted · task.status_changed · dependency.added · dependency.removed</p></div>
+    <div class="why"><div class="lbl">Neden?</div><p>Servisler doğrudan <code>io.emit</code> çağırsaydı iş mantığı ağ katmanına bağımlı olur, test için soket sunucusu gerekirdi. Şimdi servisler yalnızca <code>IEventPublisher</code> arayüzünü bilir (<b>DIP, ISP</b>). Yetki de korunur: olay yalnızca proje odasına gider, üyelikten çıkarılan kullanıcı odadan atılır.</p></div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 14. FACADE + BUILDER -->
+<section class="slide">
+  <div class="kicker">3 · Desen 8, 10 — Facade + Builder</div>
+  <h2>Tek çağrı, beş alt sistem: <code style="font-size:30px">ScheduleService.analyze()</code></h2>
+  <div class="grid" style="grid-template-columns: 1.25fr 1fr; gap:30px;">
+    <div>
+      <div class="card" style="border:2px solid var(--amber); padding:14px 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <b style="font-size:17px;">ScheduleService <span class="tag t-str">Facade</span></b><span class="muted" style="font-size:13px;">GET /projects/:id/schedule?strategy=…</span>
+        </div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">1</span><div style="font-size:15px;">Görev ve bağımlılıkları <b>Repository</b>'den paralel oku</div></div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">2</span><div style="font-size:15px;"><b>DependencyGraphBuilder</b> ile grafı kur <span class="tag t-cre">Builder</span></div></div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">3</span><div style="font-size:15px;"><b>CycleDetector</b>: döngü var mı? (varsa yolunu döndür)</div></div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">4</span><div style="font-size:15px;"><b>SchedulingStrategyFactory</b> → seçilen strateji ile yürütme sırası <span class="tag t-beh">Strategy</span></div></div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">5</span><div style="font-size:15px;"><b>ParallelGroupAnalyzer</b>: paralel aşamalar, hazır / bekleyen görevler</div></div>
+        <div class="row" style="margin-bottom:9px;"><span class="num">6</span><div style="font-size:15px;"><b>CriticalPathAnalyzer</b>: kritik yol, ES/EF/LS/LF, bolluk</div></div>
+        <div class="row"><span class="num" style="background:var(--green)">✓</span><div style="font-size:15px;">Tek bir <code>ScheduleAnalysis</code> nesnesi: istatistik + sıra + aşamalar + kritik yol</div></div>
+      </div>
+      <p class="muted" style="font-size:14px; margin-top:10px;">Controller'ın bildiği tek şey: <code>scheduleService.analyze(projectId, strategy)</code></p>
+    </div>
+    <div>
+      <div class="why"><div class="lbl">Facade — neden?</div><p>Plan ekranı için 5 ayrı algoritma sınıfının doğru sırada çağrılması gerekir. Bu bilgi controller'a veya React'e dağılsaydı her yerde tekrarlanırdı. Facade karmaşıklığı tek noktada gizler.</p></div>
+      <div class="why" style="margin-top:12px;"><div class="lbl">Builder — neden?</div><p>Graf; düğümler, ardıl/öncül listeleri ve kenarlar ile adım adım kurulur. Builder bunu tek yerde yapar ve <b>geçersiz (sarkan) kenarları atlar</b>.</p></div>
+      <pre class="code" style="margin-top:12px;"><span class="k">const</span> graph = <span class="f">DependencyGraphBuilder</span>
+  .<span class="f">from</span>(tasks, dependencies);</pre>
+      <div class="why gain" style="margin-top:12px;"><div class="lbl">Yeniden kullanım (DRY)</div><p>Builder <b>2 yerde</b> kullanılır: <code>ScheduleService</code> (analiz) ve <code>DependencyService</code> (ekleme öncesi döngü kontrolü).</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 15. REPOSITORY + ABSTRACT FACTORY + SINGLETON -->
+<section class="slide">
+  <div class="kicker">3 · Desen 7, 9, 12 — Repository + Abstract Factory + Singleton</div>
+  <h2>Veri erişimi: iş mantığı hangi veritabanını kullandığını bilmez</h2>
+  <div class="grid" style="grid-template-columns: 700px 1fr; gap:26px;">
+    <svg width="700" height="470" viewBox="0 0 700 470">
+      <g font-size="13" fill="#0f172a">
+        <rect x="200" y="0" width="300" height="140" rx="6" fill="#fef3c7" stroke="#d97706"/>
+        <text x="350" y="18" text-anchor="middle" font-size="11.5" fill="#b45309">«interface»</text>
+        <text x="350" y="36" text-anchor="middle" font-weight="700">RepositoryFactory</text>
+        <line x1="200" y1="46" x2="500" y2="46" stroke="#d97706"/>
+        <text x="212" y="64">+ createUserRepository()</text><text x="212" y="81">+ createProjectRepository() · …Member…</text>
+        <text x="212" y="98">+ createTaskRepository()</text><text x="212" y="115">+ createDependencyRepository() · …Activity…</text>
+        <text x="212" y="132">+ close()</text>
+
+        <rect x="20" y="210" width="260" height="60" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="150" y="236" text-anchor="middle" font-weight="700">MySqlRepositoryFactory</text><text x="150" y="256" text-anchor="middle" fill="#475569">ürün ailesi 1 → 6 MySql* depo</text>
+        <rect x="420" y="210" width="260" height="60" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="550" y="236" text-anchor="middle" font-weight="700">InMemoryRepositoryFactory</text><text x="550" y="256" text-anchor="middle" fill="#475569">ürün ailesi 2 → 6 InMemory* depo</text>
+
+        <rect x="20" y="330" width="260" height="108" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+        <text x="150" y="350" text-anchor="middle" font-size="11.5" fill="#0f766e">«singleton»</text>
+        <text x="150" y="367" text-anchor="middle" font-weight="700">Database</text>
+        <line x1="20" y1="376" x2="280" y2="376" stroke="#0f766e"/>
+        <text x="30" y="394">- instance: Database  <tspan fill="#64748b">(static)</tspan></text>
+        <text x="30" y="411">- constructor()  <tspan fill="#64748b">(private)</tspan></text>
+        <text x="30" y="428" dy="-0">+ getInstance(config?)</text>
+
+        <rect x="420" y="330" width="260" height="96" rx="6" fill="#fff" stroke="#64748b"/>
+        <text x="550" y="352" text-anchor="middle" font-weight="700">ITaskRepository <tspan font-weight="400" fill="#64748b">(6 arayüzden biri)</tspan></text>
+        <line x1="420" y1="362" x2="680" y2="362" stroke="#cbd5e1"/>
+        <text x="430" y="381">+ findByProject(projectId)</text><text x="430" y="398">+ create(data) · update(id, changes)</text><text x="430" y="415">+ delete(id)</text>
+      </g>
+      <path d="M150,210 V170 H350 V140" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" fill="none" marker-end="url(#tri)"/>
+      <path d="M550,210 V170 H350" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+      <path d="M150,270 V330" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrG)"/>
+      <text x="160" y="305" font-size="12" fill="#0f766e">tek bağlantı havuzunu kullanır</text>
+      <path d="M550,270 V330" stroke="#475569" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#open)"/>
+      <text x="560" y="305" font-size="12" fill="#475569">«oluşturur»</text>
+      <text x="0" y="465" font-size="12.5" fill="#64748b">Seçim tek yerde: container.ts → DB_DRIVER === 'memory' ? InMemory… : MySql…</text>
+    </svg>
+    <div>
+      <div class="why"><div class="lbl">Repository — neden?</div><p>Servisler SQL yazmaz; <code>tasks.findByProject(id)</code> der. 6 küçük arayüz (kullanıcı, proje, üye, görev, bağımlılık, etkinlik) → <b>ISP</b>.</p></div>
+      <div class="why" style="margin-top:10px;"><div class="lbl">Abstract Factory — neden?</div><p>6 deponun <b>hep birlikte</b> aynı aileden gelmesi gerekir (biri MySQL, biri bellek olamaz). Fabrika, tutarlı bir aile üretmeyi garanti eder.</p></div>
+      <div class="why" style="margin-top:10px;"><div class="lbl">Singleton — neden?</div><p>Her depo kendi havuzunu açsaydı bağlantı sayısı kontrolsüz artardı. <code>private</code> yapıcı + <code>getInstance()</code>.</p></div>
+      <div class="why gain" style="margin-top:10px;"><div class="lbl">Somut kazanç</div><p>63 testin tamamı MySQL olmadan, gerçek servislerle çalışır. Hocanın bilgisayarında <code>npm run dev:memory</code> ile anında demo.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 16. DI + FRONTEND -->
+<section class="slide">
+  <div class="kicker">3 · Desen 11, 13, 14, 15 — Dependency Injection ve istemci desenleri</div>
+  <h2>Nesneler tek yerde kurulur; arayüz katmanlara ayrılır</h2>
+  <div class="grid" style="grid-template-columns: 1.1fr 1fr; gap:28px;">
+    <div>
+      <h3>Composition Root — <code>container.ts</code> <span class="tag t-arc">DI</span></h3>
+      <pre class="code" style="font-size:13px;"><span class="k">export function</span> <span class="f">createContainer</span>(config, repositories = …) {
+  <span class="k">const</span> tasks = repositories.<span class="f">createTaskRepository</span>();
+  <span class="k">const</span> eventBus = <span class="k">new</span> InMemoryEventBus();
+  <span class="k">const</span> projectLock = <span class="k">new</span> KeyedLock();
+  …
+  <span class="k">return</span> {
+    taskService: <span class="k">new</span> TaskService(tasks, dependencies,
+        <span class="k">new</span> TaskStateMachine(), eventBus, projectLock),
+    dependencyService: <span class="k">new</span> DependencyService(tasks,
+        dependencies, <span class="k">new</span> DependencyValidationChain(),
+        eventBus, projectLock),
+    scheduleService: <span class="k">new</span> ScheduleService(tasks, dependencies,
+        SchedulingStrategyFactory.<span class="f">withDefaults</span>(),
+        <span class="k">new</span> CycleDetector(), <span class="k">new</span> ParallelGroupAnalyzer(),
+        <span class="k">new</span> CriticalPathAnalyzer()),
+  };
+}</pre>
+      <div class="why" style="margin-top:12px;"><p>Somut sınıflar <b>yalnızca burada</b> <code>new</code> ile oluşturulur; diğer tüm sınıflar yapıcıdan arayüz alır. Testler aynı fonksiyonu bellek içi fabrika ile çağırır.</p></div>
+    </div>
+    <div>
+      <h3>İstemci (React) tarafı</h3>
+      <div class="card tight" style="margin-bottom:10px;"><span class="tag t-str">Adapter</span> <b style="margin-left:6px;">HttpClient</b>
+        <p style="margin-top:6px;">Tarayıcının <code>fetch</code> API'sini uygulamanın ihtiyacına uyarlar: JWT başlığı ekler, JSON çözer, hata gövdesini <code>ApiError(code, details)</code>'e çevirir. 22 uç nokta çağrısının hepsi buradan geçer.</p></div>
+      <div class="card tight" style="margin-bottom:10px;"><span class="tag t-fe">Provider</span> <b style="margin-left:6px;">AuthContext</b>
+        <p style="margin-top:6px;">Oturum (kullanıcı + token) tek sağlayıcıda; 4 bileşen <code>useAuth()</code> ile okur, prop zinciri yok.</p></div>
+      <div class="card tight" style="margin-bottom:10px;"><span class="tag t-fe">Custom Hook</span> <b style="margin-left:6px;">3 hook</b>
+        <p style="margin-top:6px;"><code>useProjectData</code> (veri), <code>useProjectRealtime</code> (soket odası), <code>useToasts</code> (bildirim).</p></div>
+      <div class="card tight"><span class="tag t-fe">Container / Presentational</span>
+        <p style="margin-top:6px;"><code>ProjectPage</code> veriyi yönetir; <code>TaskTable</code>, <code>SchedulePanel</code>, <code>DependencyGraphView</code> yalnızca prop'la çizer.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 17. DESENLER BİRLİKTE -->
+<section class="slide">
+  <div class="kicker">4 · Desenlerin birlikte çalışması</div>
+  <h2>Bir isteğin yolculuğu: "Bu göreve bağımlılık ekle"</h2>
+  <div class="grid" style="grid-template-columns: 1fr 1fr; gap:12px 34px;">
+    <div class="row"><span class="num">1</span><div><b>DependencyPanel</b> formu gönderir → <code>endpoints.addDependency()</code> <span class="tag t-fe">Custom Hook</span></div></div>
+    <div class="row"><span class="num">7</span><div><b>DependencyGraphBuilder</b> projenin mevcut grafını kurar <span class="tag t-cre">Builder</span></div></div>
+    <div class="row"><span class="num">2</span><div><b>HttpClient</b> JWT ekler, <code>POST /api/projects/3/dependencies</code> <span class="tag t-str">Adapter</span></div></div>
+    <div class="row"><span class="num">8</span><div><b>DependencyValidationChain</b>: 5 kural sırayla; döngü varsa 409 + yol <span class="tag t-beh">Chain of Resp.</span></div></div>
+    <div class="row"><span class="num">3</span><div>Express: <code>authenticate</code> → <code>requireProjectAccess</code> → <code>validate(zod)</code> <span class="tag t-beh">Chain of Resp.</span></div></div>
+    <div class="row"><span class="num">9</span><div><b>IDependencyRepository.create()</b> — MySQL veya bellek <span class="tag t-arc">Repository</span> <span class="tag t-cre">Abstract Factory</span></div></div>
+    <div class="row"><span class="num">4</span><div><b>DependencyController</b> yalnızca HTTP'yi çevirir, servisi çağırır <span class="tag t-arc">DI</span></div></div>
+    <div class="row"><span class="num">10</span><div><code>dependency.added</code> olayı yayınlanır <span class="tag t-beh">Observer</span></div></div>
+    <div class="row"><span class="num">5</span><div><b>DependencyService</b> proje kilidini alır (<code>KeyedLock</code>) — eşzamanlı iki ekleme birlikte döngü kuramaz</div></div>
+    <div class="row"><span class="num">11</span><div><b>SocketGateway</b> → <code>project:3</code> odası; <b>ActivityService</b> → geçmiş kaydı</div></div>
+    <div class="row"><span class="num">6</span><div>Görevler ve mevcut bağımlılıklar depolardan okunur <span class="tag t-arc">Repository</span></div></div>
+    <div class="row"><span class="num">12</span><div>Diğer üyelerin ekranında <b>useProjectRealtime</b> veriyi yeniler, bildirim gösterir</div></div>
+  </div>
+  <div class="why gain" style="margin-top:22px;"><div class="lbl">Sonuç</div><p>Tek bir kullanıcı eylemi <b>8 farklı desenden</b> geçer; her biri yalnızca kendi işini yapar. Bu yüzden herhangi bir adım (ör. veritabanı, yeni kural, yeni bildirim kanalı) diğerlerine dokunmadan değiştirilebilir.</p></div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 18. UML SINIF DİYAGRAMI -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">5 · UML sınıf diyagramı — alan modeli</div>
+  <h2 style="margin-bottom:10px;">Varlıklar, nitelikler, ilişkiler ve çokluklar</h2>
+  <svg width="1152" height="540" viewBox="0 0 1152 540">
+    <g font-size="13" fill="#0f172a">
+      <!-- User -->
+      <rect x="10" y="30" width="220" height="140" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="10" y="30" width="220" height="30" rx="4" fill="#e0e7ff"/><text x="120" y="50" text-anchor="middle" font-weight="700">User</text>
+      <line x1="10" y1="60" x2="230" y2="60" stroke="#334155"/>
+      <text x="20" y="79">- id: number</text><text x="20" y="98">- name: string</text><text x="20" y="117">- email: string «unique»</text><text x="20" y="136">- passwordHash: string</text><text x="20" y="155">- createdAt: Date</text>
+      <!-- ProjectMember -->
+      <rect x="320" y="30" width="230" height="122" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="320" y="30" width="230" height="30" rx="4" fill="#e0e7ff"/><text x="435" y="50" text-anchor="middle" font-weight="700">ProjectMember</text>
+      <line x1="320" y1="60" x2="550" y2="60" stroke="#334155"/>
+      <text x="330" y="79">- projectId: number</text><text x="330" y="98">- userId: number</text><text x="330" y="117">- role: ProjectRole</text><text x="330" y="136">- joinedAt: Date</text>
+      <!-- Project -->
+      <rect x="640" y="30" width="230" height="160" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="640" y="30" width="230" height="30" rx="4" fill="#e0e7ff"/><text x="755" y="50" text-anchor="middle" font-weight="700">Project</text>
+      <line x1="640" y1="60" x2="870" y2="60" stroke="#334155"/>
+      <text x="650" y="79">- id: number</text><text x="650" y="98">- name: string</text><text x="650" y="117">- description: string?</text><text x="650" y="136">- ownerId: number</text><text x="650" y="155">- createdAt: Date</text><text x="650" y="174">- updatedAt: Date</text>
+      <!-- ActivityLog -->
+      <rect x="930" y="30" width="215" height="160" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="930" y="30" width="215" height="30" rx="4" fill="#e0e7ff"/><text x="1037" y="50" text-anchor="middle" font-weight="700">ActivityLog</text>
+      <line x1="930" y1="60" x2="1145" y2="60" stroke="#334155"/>
+      <text x="940" y="79">- id: number</text><text x="940" y="98">- projectId: number</text><text x="940" y="117">- userId: number?</text><text x="940" y="136">- type: string</text><text x="940" y="155">- message: string</text><text x="940" y="174">- createdAt: Date</text>
+      <!-- Dependency -->
+      <rect x="320" y="300" width="230" height="140" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="320" y="300" width="230" height="30" rx="4" fill="#fef3c7"/><text x="435" y="320" text-anchor="middle" font-weight="700">Dependency</text>
+      <line x1="320" y1="330" x2="550" y2="330" stroke="#334155"/>
+      <text x="330" y="349">- id: number</text><text x="330" y="368">- projectId: number</text><text x="330" y="387">- taskId: number</text><text x="330" y="406">- dependsOnTaskId: number</text><text x="330" y="425">- createdAt: Date</text>
+      <!-- Task -->
+      <rect x="640" y="290" width="230" height="215" rx="4" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      <rect x="640" y="290" width="230" height="30" rx="4" fill="#fef3c7"/><text x="755" y="310" text-anchor="middle" font-weight="700">Task</text>
+      <line x1="640" y1="320" x2="870" y2="320" stroke="#334155"/>
+      <text x="650" y="339">- id: number</text><text x="650" y="358">- projectId: number</text><text x="650" y="377">- title: string</text><text x="650" y="396">- description: string?</text><text x="650" y="415">- priority: TaskPriority</text><text x="650" y="434">- durationHours: number</text><text x="650" y="453">- status: TaskStatus</text><text x="650" y="472">- completedAt: Date?</text><text x="650" y="491">- createdAt, updatedAt</text>
+      <!-- Enums -->
+      <rect x="930" y="290" width="215" height="100" rx="4" fill="#f8fafc" stroke="#64748b"/>
+      <text x="1037" y="308" text-anchor="middle" font-size="11.5" fill="#64748b">«enumeration»</text><text x="1037" y="325" text-anchor="middle" font-weight="700">TaskStatus</text>
+      <line x1="930" y1="333" x2="1145" y2="333" stroke="#64748b"/>
+      <text x="940" y="352">TODO</text><text x="940" y="369">IN_PROGRESS</text><text x="940" y="386">DONE</text>
+      <rect x="930" y="405" width="215" height="100" rx="4" fill="#f8fafc" stroke="#64748b"/>
+      <text x="1037" y="423" text-anchor="middle" font-size="11.5" fill="#64748b">«enumeration»</text><text x="1037" y="440" text-anchor="middle" font-weight="700">TaskPriority</text>
+      <line x1="930" y1="448" x2="1145" y2="448" stroke="#64748b"/>
+      <text x="940" y="467">LOW · MEDIUM</text><text x="940" y="484">HIGH · CRITICAL</text>
+      <!-- Role enum -->
+      <rect x="10" y="300" width="220" height="80" rx="4" fill="#f8fafc" stroke="#64748b"/>
+      <text x="120" y="318" text-anchor="middle" font-size="11.5" fill="#64748b">«enumeration»</text><text x="120" y="335" text-anchor="middle" font-weight="700">ProjectRole</text>
+      <line x1="10" y1="343" x2="230" y2="343" stroke="#64748b"/>
+      <text x="20" y="364">OWNER · MEMBER</text>
+    </g>
+    <g stroke="#334155" stroke-width="1.5" fill="none">
+      <path d="M230,95 H320"/><path d="M550,95 H640"/><path d="M870,110 H930"/>
+      <path d="M120,30 V12 H1037 V30"/>
+      <path d="M755,190 V290"/>
+      <path d="M640,350 H550"/><path d="M640,420 H550"/>
+    </g>
+    <g stroke="#64748b" stroke-width="1.3" stroke-dasharray="5 4" fill="none" marker-end="url(#open)">
+      <path d="M870,340 H930"/><path d="M870,455 H930"/><path d="M400,152 V200 H200 V300"/>
+    </g>
+    <g font-size="13" font-weight="700" fill="#4f46e5">
+      <text x="238" y="88">1</text><text x="290" y="88">0..*</text>
+      <text x="557" y="88">0..*</text><text x="628" y="88">1</text>
+      <text x="876" y="103">1</text><text x="900" y="103">0..*</text>
+      <text x="128" y="24">0..1</text><text x="1045" y="24">0..*</text>
+      <text x="762" y="208">1</text><text x="762" y="284">0..*</text>
+      <text x="622" y="343">1</text><text x="556" y="343">0..*</text>
+      <text x="622" y="413">1</text><text x="556" y="413">0..*</text>
+    </g>
+    <g font-size="12" fill="#475569">
+      <text x="275" y="112" text-anchor="middle">üyelik</text>
+      <text x="595" y="112" text-anchor="middle">ekip</text>
+      <text x="580" y="8" text-anchor="middle">yapan kullanıcı</text>
+      <text x="770" y="250">içerir (kompozisyon, CASCADE)</text>
+      <text x="595" y="366" text-anchor="middle">task</text>
+      <text x="595" y="436" text-anchor="middle">dependsOn</text>
+      <text x="210" y="222">«uses»</text>
+    </g>
+    <text x="10" y="530" font-size="12.5" fill="#64748b">Dependency = iki Task arasındaki yönlü kenar (dependsOn → task). Projenin tam sınıf diyagramı (servisler, desenler, 60 sınıf): docs/diagrams/class-diagram.puml ve RAPOR.md §5.</text>
+  </svg>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 19. USE CASE -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">5 · UML kullanım senaryosu diyagramı</div>
+  <h2 style="margin-bottom:6px;">Aktörler ve kullanım senaryoları</h2>
+  <svg width="1152" height="560" viewBox="0 0 1152 560">
+    <rect x="250" y="8" width="760" height="530" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="270" y="32" font-size="14" font-weight="700" fill="#334155">TaskForge</text>
+    <!-- actors -->
+    <g stroke="#0f172a" stroke-width="2" fill="none">
+      <circle cx="110" cy="60" r="13"/><path d="M110,73 V105 M86,86 H134 M110,105 L92,130 M110,105 L128,130"/>
+      <circle cx="110" cy="250" r="13"/><path d="M110,263 V295 M86,276 H134 M110,295 L92,320 M110,295 L128,320"/>
+      <circle cx="110" cy="440" r="13"/><path d="M110,453 V485 M86,466 H134 M110,485 L92,510 M110,485 L128,510"/>
+    </g>
+    <g font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">
+      <text x="110" y="150">Ziyaretçi</text><text x="110" y="340">Proje Üyesi</text><text x="110" y="530">Proje Sahibi</text>
+    </g>
+    <path d="M110,425 V352" stroke="#334155" stroke-width="1.5" marker-end="url(#tri)"/>
+    <!-- use cases col1 -->
+    <g font-size="13.5" text-anchor="middle" fill="#0f172a">
+      <ellipse cx="450" cy="60" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="65">Kayıt ol</text>
+      <ellipse cx="450" cy="112" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="117">Giriş yap</text>
+      <ellipse cx="450" cy="170" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="175">Proje oluştur / listele</text>
+      <ellipse cx="450" cy="222" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="227">Görev ekle / düzenle / sil</text>
+      <ellipse cx="450" cy="274" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="279">Görev durumunu değiştir</text>
+      <ellipse cx="450" cy="326" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="331">Bağımlılık ekle / kaldır</text>
+      <ellipse cx="450" cy="378" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="383">Yürütme planını görüntüle</text>
+      <ellipse cx="450" cy="430" rx="120" ry="22" fill="#fff" stroke="#4f46e5"/><text x="450" y="435">Anlık güncelleme al</text>
+      <!-- col2 -->
+      <ellipse cx="840" cy="274" rx="120" ry="22" fill="#fff" stroke="#0f766e"/><text x="840" y="279">Önkoşulları denetle</text>
+      <ellipse cx="840" cy="326" rx="120" ry="22" fill="#fff" stroke="#0f766e"/><text x="840" y="331">Döngü kontrolü yap</text>
+      <ellipse cx="840" cy="378" rx="120" ry="22" fill="#fff" stroke="#0f766e"/><text x="840" y="383">Kritik yolu hesapla</text>
+      <ellipse cx="840" cy="430" rx="120" ry="22" fill="#fff" stroke="#b45309"/><text x="840" y="435">Sıralama stratejisi seç</text>
+      <ellipse cx="840" cy="120" rx="120" ry="22" fill="#fff" stroke="#be123c"/><text x="840" y="125">Projeyi düzenle / sil</text>
+      <ellipse cx="840" cy="172" rx="120" ry="22" fill="#fff" stroke="#be123c"/><text x="840" y="177">Ekip üyesi ekle / çıkar</text>
+    </g>
+    <!-- actor links -->
+    <g stroke="#475569" stroke-width="1.3">
+      <path d="M134,86 L330,60"/><path d="M134,90 L330,112"/>
+      <path d="M134,272 L330,170"/><path d="M134,274 L330,222"/><path d="M134,276 L330,274"/><path d="M134,278 L330,326"/><path d="M134,280 L330,378"/><path d="M134,282 L330,430"/>
+    </g>
+    <path d="M134,468 C400,520 650,520 1010,520 C1060,520 1060,172 960,172" stroke="#be123c" stroke-width="1.3" fill="none"/>
+    <path d="M1035,520 C1060,400 1060,120 960,120" stroke="#be123c" stroke-width="1.3" fill="none"/>
+    <!-- include / extend -->
+    <g stroke="#0f766e" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)">
+      <path d="M570,274 H720"/><path d="M570,326 H720"/><path d="M570,378 H720"/>
+    </g>
+    <path d="M740,418 L560,390" stroke="#b45309" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#open)"/>
+    <g font-size="12" fill="#0f766e" text-anchor="middle">
+      <text x="645" y="267">«include»</text><text x="645" y="319">«include»</text><text x="645" y="371">«include»</text>
+    </g>
+    <text x="665" y="420" font-size="12" fill="#b45309" text-anchor="middle">«extend»</text>
+    <text x="1078" y="300" font-size="12" fill="#be123c" transform="rotate(90 1078 300)">yalnızca sahip</text>
+    <text x="150" y="410" font-size="12" fill="#475569">Sahip, üyenin</text><text x="150" y="425" font-size="12" fill="#475569">tüm yetkilerini alır</text>
+  </svg>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 20. ALGORİTMALAR -->
+<section class="slide">
+  <div class="kicker">6 · Algoritmalar</div>
+  <h2>Akıllı sıralamanın arkasındaki dört algoritma</h2>
+  <div class="grid g2" style="gap:16px 22px;">
+    <div class="card"><div style="display:flex; justify-content:space-between;"><h3>Yürütme sırası — Kahn</h3><span class="tag t-beh">O((V+E)·log V)</span></div>
+      <p>Giriş derecesi 0 olan görevler <b>ikili yığın (binary heap) öncelik kuyruğuna</b> alınır; kuyruktan hangisinin çıkacağına strateji karar verir. Biten görevin ardıllarının derecesi azaltılır.</p></div>
+    <div class="card"><div style="display:flex; justify-content:space-between;"><h3>Döngü tespiti — DFS</h3><span class="tag t-beh">O(V+E)</span></div>
+      <p>3 renkli (beyaz/gri/siyah) <b>yinelemeli</b> DFS: gri düğüme geri kenar = döngü; yol geri izlenip gösterilir. Yineleme sayesinde 20 000 düğümde bile yığın taşmaz. Yeni kenar eklerken yalnızca <b>BFS ile yol araması</b> yeterlidir.</p></div>
+    <div class="card"><div style="display:flex; justify-content:space-between;"><h3>Paralel aşamalar</h3><span class="tag t-beh">O(V+E)</span></div>
+      <p><code>seviye(v) = 1 + max(seviye(öncül))</code>. Aynı seviyedeki görevler arasında bağımlılık olamaz → <b>aynı anda</b> yürütülebilir. Ayrıca "hazır" (tüm önkoşulları bitmiş) ve "bekleyen" görevler belirlenir.</p></div>
+    <div class="card"><div style="display:flex; justify-content:space-between;"><h3>Kritik yol — CPM</h3><span class="tag t-beh">O(V+E)</span></div>
+      <p>İleri geçiş: ES/EF (en erken başla/bitir). Geri geçiş: LS/LF (en geç). <b>Bolluk = LS − ES</b>; bolluğu 0 olan görevler kritik yoldur, gecikirse proje gecikir.</p></div>
+  </div>
+  <div class="why" style="margin-top:16px;"><div class="lbl">Eşzamanlılık</div><p>İki kullanıcı aynı anda A→B ve B→A eklerse her biri tek başına geçerlidir ama birlikte döngü olur. <code>KeyedLock</code> aynı projedeki bağımlılık ve durum işlemlerini <b>sıraya sokar</b>; farklı projeler birbirini beklemez.</p></div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 21. ÖRNEK PROJE -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">6 · Örnek: "E-Ticaret Sitesi Lansmanı" demo projesi</div>
+  <h2 style="margin-bottom:8px;">10 görev, 12 bağımlılık → 6 paralel aşama, 92 saatlik kritik yol</h2>
+  <svg width="1152" height="330" viewBox="0 0 1152 330">
+    <g font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">
+      <text x="88" y="16">AŞAMA 1 · 8 sa</text><text x="278" y="16">AŞAMA 2 · 16 sa</text><text x="468" y="16">AŞAMA 3 · 40 sa</text>
+      <text x="658" y="16">AŞAMA 4 · 16 sa</text><text x="848" y="16">AŞAMA 5 · 12 sa</text><text x="1038" y="16">AŞAMA 6 · 4 sa</text>
+    </g>
+    <!-- edges -->
+    <g fill="none" stroke-width="2.6" stroke="#d97706" marker-end="url(#arrA)">
+      <path d="M168,62 H198"/><path d="M358,62 H388"/><path d="M548,62 H578"/>
+      <path d="M738,62 C760,62 750,152 768,152"/><path d="M928,152 H958"/>
+    </g>
+    <g fill="none" stroke-width="1.6" stroke="#94a3b8" marker-end="url(#arr)">
+      <path d="M168,70 C185,70 180,222 198,222"/>
+      <path d="M358,222 H388"/>
+      <path d="M548,222 H578"/>
+      <path d="M500,91 C540,140 700,150 768,148"/>
+      <path d="M520,195 C560,165 700,160 768,160"/>
+      <path d="M738,222 C850,222 900,190 958,160"/>
+      <path d="M88,250 C88,310 1038,310 1038,180"/>
+    </g>
+    <!-- nodes -->
+    <g font-size="12.5">
+      <rect x="8" y="35" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="18" y="56" font-weight="700">Gereksinim analizi</text><text x="18" y="76" fill="#475569">8 sa · Yüksek</text><text x="140" y="76" fill="#15803d" font-weight="700">✓</text>
+      <rect x="8" y="195" width="160" height="56" rx="9" fill="#fff" stroke="#94a3b8"/>
+      <text x="18" y="216" font-weight="700">Sunucu altyapısı</text><text x="18" y="236" fill="#475569">8 sa · Orta · hazır</text>
+
+      <rect x="198" y="35" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="208" y="56" font-weight="700">Veritabanı tasarımı</text><text x="208" y="76" fill="#475569">12 sa · Yüksek</text><text x="318" y="76" fill="#4f46e5" font-weight="700">▶</text>
+      <rect x="198" y="195" width="160" height="56" rx="9" fill="#fff" stroke="#94a3b8"/>
+      <text x="208" y="216" font-weight="700">UI/UX tasarımı</text><text x="208" y="236" fill="#475569">16 sa · Orta · hazır</text>
+
+      <rect x="388" y="35" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="398" y="56" font-weight="700">Backend API</text><text x="398" y="76" fill="#475569">40 sa · Kritik</text>
+      <rect x="388" y="195" width="160" height="56" rx="9" fill="#fff" stroke="#94a3b8"/>
+      <text x="398" y="216" font-weight="700">Frontend geliştirme</text><text x="398" y="236" fill="#475569">32 sa · Yüksek</text>
+
+      <rect x="578" y="35" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="588" y="56" font-weight="700">Ödeme entegrasyonu</text><text x="588" y="76" fill="#475569">16 sa · Kritik</text>
+      <rect x="578" y="195" width="160" height="56" rx="9" fill="#fff" stroke="#94a3b8"/>
+      <text x="588" y="216" font-weight="700">Kullanıcı dokümanı</text><text x="588" y="236" fill="#475569">6 sa · Düşük</text>
+
+      <rect x="768" y="125" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="778" y="146" font-weight="700">Entegrasyon testleri</text><text x="778" y="166" fill="#475569">12 sa · Yüksek</text>
+      <rect x="958" y="125" width="160" height="56" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+      <text x="968" y="146" font-weight="700">Canlıya alma</text><text x="968" y="166" fill="#475569">4 sa · Kritik</text>
+    </g>
+  </svg>
+  <div class="grid" style="grid-template-columns: repeat(5, 1fr); gap:12px; margin-top:4px;">
+    <div class="kpi"><div class="v">154 sa</div><div class="l">sırayla yapılsaydı</div></div>
+    <div class="kpi" style="border-color:#fcd34d; background:#fffbeb;"><div class="v" style="color:#b45309">92 sa</div><div class="l">kritik yol (en erken bitiş)</div></div>
+    <div class="kpi"><div class="v" style="color:#15803d">%40</div><div class="l">daha kısa süre</div></div>
+    <div class="kpi"><div class="v">84 sa</div><div class="l">kalan kritik süre</div></div>
+    <div class="kpi"><div class="v">2</div><div class="l">şu an başlanabilir görev</div></div>
+  </div>
+  <p class="muted" style="font-size:13px; margin-top:8px;">Turuncu: kritik yol (Gereksinim → Veritabanı → Backend API → Ödeme → Entegrasyon testleri → Canlıya alma) · ✓ tamamlandı · ▶ devam ediyor. Sayılar uygulamanın kendi analizinden alınmıştır.</p>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 22. SOLID -->
+<section class="slide">
+  <div class="kicker">7 · Tasarım ilkeleri</div>
+  <h2>SOLID ilkeleri kodda nerede?</h2>
+  <table class="big">
+    <tr><th style="width:250px">İlke</th><th>Projedeki somut karşılığı</th></tr>
+    <tr><td><b style="font-size:16px">S</b> — Single Responsibility</td><td><code>CycleDetector</code> yalnızca döngü bulur, <code>CriticalPathAnalyzer</code> yalnızca CPM hesaplar; her doğrulama kuralı ayrı sınıf; controller'lar yalnızca HTTP ↔ servis çevirisi yapar.</td></tr>
+    <tr><td><b style="font-size:16px">O</b> — Open/Closed</td><td>Yeni sıralama stratejisi → <code>register()</code>; yeni kural → zincir listesine ekle; yeni olay tepkisi → <code>subscribe()</code>. Hiçbirinde mevcut sınıf değişmez.</td></tr>
+    <tr><td><b style="font-size:16px">L</b> — Liskov Substitution</td><td>3 strateji de <code>ISchedulingStrategy</code> yerine geçer ve hepsi bağımlılıklara uyan sıra üretir (30 görevlik rastgele graf testi). MySQL ve bellek depoları birbirinin yerine kullanılır.</td></tr>
+    <tr><td><b style="font-size:16px">I</b> — Interface Segregation</td><td>Tek dev <code>IRepository</code> yerine 6 küçük arayüz. Servisler yalnızca <code>IEventPublisher</code>'ı görür (abone olma yetkisi yok); <code>IPasswordHasher</code> ve <code>ITokenService</code> ayrıdır.</td></tr>
+    <tr><td><b style="font-size:16px">D</b> — Dependency Inversion</td><td>Servisler soyutlamalara bağımlıdır; somut sınıflar yalnızca <code>container.ts</code>'te oluşturulur. Domain ve graph katmanı hiçbir dış kütüphaneyi içe aktarmaz.</td></tr>
+  </table>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 23. DİĞER İLKELER -->
+<section class="slide">
+  <div class="kicker">7 · Tasarım ilkeleri</div>
+  <h2>DRY, KISS, YAGNI, düşük bağlılık, yüksek uyum</h2>
+  <div class="grid g3" style="gap:16px;">
+    <div class="card"><span class="tag t-beh">DRY</span>
+      <ul class="small" style="margin-top:10px;"><li>Tek <code>AppError</code> hiyerarşisi + tek <code>errorHandler</code> → tüm hata yanıtları aynı biçimde.</li><li>Kahn iskeleti 3 strateji için 1 kez yazıldı.</li><li>Graf kurma 2 yerde aynı Builder ile.</li><li>Girdi kuralları zod şemalarında tek yerde.</li></ul></div>
+    <div class="card"><span class="tag t-cre">KISS</span>
+      <ul class="small" style="margin-top:10px;"><li>Mesaj kuyruğu yerine süreç içi olay yolu.</li><li>Grafik kütüphanesi yerine ~150 satırlık SVG graf çizimi.</li><li>ORM yerine okunabilir, parametreli SQL.</li><li>Dağıtık kilit yerine basit <code>KeyedLock</code>.</li></ul></div>
+    <div class="card"><span class="tag t-str">YAGNI</span>
+      <ul class="small" style="margin-top:10px;"><li>Mikroservis, Redis, GraphQL eklenmedi.</li><li>Yalnızca gereken bağımlılık türü (bitiş→başlangıç).</li><li>Arayüzler büyümeye hazır, ama gelecekte <i>belki</i> lazım olacak kod yazılmadı.</li></ul></div>
+    <div class="card"><span class="tag t-arc">Düşük bağlılık (Low Coupling)</span>
+      <ul class="small" style="margin-top:10px;"><li>Servisler ↔ Socket.IO: yalnızca olay yolu üzerinden.</li><li>Servisler ↔ veritabanı: yalnızca repository arayüzleri.</li><li>React ↔ sunucu: yalnızca <code>HttpClient</code> ve tipli uç noktalar.</li></ul></div>
+    <div class="card"><span class="tag t-fe">Yüksek uyum (High Cohesion)</span>
+      <ul class="small" style="margin-top:10px;"><li><code>graph/</code>: yalnızca graf algoritmaları.</li><li><code>validation/</code>: yalnızca bağımlılık kuralları.</li><li><code>domain/task-state/</code>: yalnızca durum makinesi.</li><li>Her klasör tek bir konuya odaklı.</li></ul></div>
+    <div class="card soft"><span class="tag t-ok">Ölçülebilir sonuç</span>
+      <ul class="small" style="margin-top:10px;"><li>Algoritma testleri Express veya MySQL olmadan çalışır.</li><li>MySQL ↔ bellek geçişi: <b>0 satır</b> servis kodu değişikliği.</li><li>Yeni strateji: <b>1 sınıf + 1 satır</b>.</li></ul></div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 24. KALİTE & TEST -->
+<section class="slide">
+  <div class="kicker">8 · Çalışabilirlik ve kod kalitesi</div>
+  <h2>Test, güvenlik ve hata yönetimi</h2>
+  <div class="kpis" style="grid-template-columns: repeat(5, 1fr); margin-bottom:20px;">
+    <div class="kpi"><div class="v" style="color:#15803d">63/63</div><div class="l">test başarılı (7 dosya)</div></div>
+    <div class="kpi"><div class="v">23</div><div class="l">REST uç noktası</div></div>
+    <div class="kpi"><div class="v">~3 600</div><div class="l">satır backend (47 dosya)</div></div>
+    <div class="kpi"><div class="v">~1 700</div><div class="l">satır frontend (20 dosya)</div></div>
+    <div class="kpi"><div class="v">strict</div><div class="l">TypeScript, iki tarafta</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns: 1.25fr 1fr; gap:26px;">
+    <table>
+      <tr><th>Test dosyası</th><th>Neyi doğrular?</th></tr>
+      <tr><td><code>DependencyGraph</code></td><td>Graf, Builder, döngü yolu, 20 000 düğümde yığın taşmaması</td></tr>
+      <tr><td><code>scheduling</code></td><td>Öncelik kuyruğu, 3 strateji, Factory, rastgele graf</td></tr>
+      <tr><td><code>analysis</code></td><td>Paralel aşamalar, ES/EF/LS/LF elle hesaplananla aynı</td></tr>
+      <tr><td><code>DependencyValidationChain</code></td><td>5 kural, döngü yolu <code>C → A → B → C</code></td></tr>
+      <tr><td><code>domain</code></td><td>State geçişleri, Observer hata izolasyonu, KeyedLock</td></tr>
+      <tr><td><code>api</code> (Supertest)</td><td>Uçtan uca REST: 401/403/404/409/422, kaskad silme</td></tr>
+      <tr><td><code>realtime</code></td><td>Gerçek Socket.IO: üye olayı alır, üye olmayan alamaz</td></tr>
+    </table>
+    <div>
+      <div class="card" style="margin-bottom:12px;"><h3>Güvenlik</h3><ul class="small"><li>Parolalar bcrypt ile özetlenir; yanıtlarda asla dönmez.</li><li>JWT ile REST ve soket bağlantısı doğrulanır.</li><li>Her proje isteğinde üyelik/sahiplik kontrolü.</li><li>Tüm SQL parametreli; tüm girdiler zod ile doğrulanır.</li></ul></div>
+      <div class="card"><h3>Hata yönetimi</h3><p>Her hata <code>AppError</code> alt sınıfıdır ve kendi HTTP kodunu taşır. Yanıt biçimi tek tiptir: <code>{ error: { code, message, details } }</code>. Arayüz bu bilgiyle döngü yolunu veya engelleyen görevleri gösterir.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 25. DEMO -->
+<section class="slide">
+  <div class="kicker">8 · Canlı demo</div>
+  <h2>Demo senaryosu (~5 dakika)</h2>
+  <div class="grid" style="grid-template-columns: 1.3fr 1fr; gap:30px;">
+    <div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">1</span><div><b>Giriş:</b> <code>demo@taskforge.dev</code> ile; ikinci pencerede <code>ayse@taskforge.dev</code>.</div></div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">2</span><div><b>Plan ekranı:</b> bağımlılık grafı, kritik yol (turuncu), 6 paralel aşama, istatistikler.</div></div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">3</span><div><b>Strateji değiştir:</b> Öncelik → En kısa süre → Kritik yol; sıranın değişmesini göster.</div></div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">4</span><div><b>Döngü dene:</b> "Canlıya alma" görevini "Backend API"nin önkoşulu yap → 409 ve döngü yolu.</div></div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">5</span><div><b>Durum kuralı:</b> önkoşulu bitmemiş görevi başlatmayı dene → 422 ve engelleyen görevler.</div></div>
+      <div class="row" style="margin-bottom:12px;"><span class="num">6</span><div><b>Gerçek zamanlılık:</b> Ayşe görev ekler → diğer pencerede bildirim ve anında güncelleme.</div></div>
+      <div class="row"><span class="num">7</span><div><b>Akış:</b> "Veritabanı tasarımı"nı tamamla → "Backend API" hazır olur, kritik süre kısalır.</div></div>
+    </div>
+    <div>
+      <div class="card soft"><h3>Çalıştırma</h3>
+        <p style="font-size:14.5px;">MySQL olmadan (bellek içi, demo verili):</p>
+        <pre class="code">npm install
+npm run dev:memory</pre>
+        <p style="font-size:14.5px; margin-top:12px;">MySQL ile (Docker):</p>
+        <pre class="code">npm run db:up
+npm run seed
+npm run dev</pre>
+        <p style="font-size:14px; margin-top:12px;" class="muted">Arayüz: http://localhost:5173 · API: :4000</p>
+      </div>
+      <div class="why" style="margin-top:12px;"><p><b>Yedek plan:</b> İnternet/Docker sorunu olursa <code>dev:memory</code> modu tek komutla aynı demoyu çalıştırır.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 26. SINIRLILIKLAR -->
+<section class="slide">
+  <div class="kicker">Değerlendirme</div>
+  <h2>Sınırlılıklar ve mevcut tasarımla nasıl genişletilir?</h2>
+  <table class="big">
+    <tr><th style="width:330px">Sınırlılık</th><th>Genişletme yolu (mimari bunu nasıl kolaylaştırıyor?)</th></tr>
+    <tr><td>Olay yolu ve kilit tek süreçte çalışır</td><td>Çoklu sunucu için Socket.IO Redis adapter'ı ve <code>IEventBus</code>'ın Redis Pub/Sub uygulaması; arayüzler <b>değişmez</b>.</td></tr>
+    <tr><td>Sınırsız iş gücü varsayımı</td><td>k kişilik ekip için kaynak kısıtlı çizelgeleme → yeni bir <code>ISchedulingStrategy</code> (Strategy + Factory).</td></tr>
+    <tr><td>Yalnızca bitiş→başlangıç bağımlılığı</td><td><code>Dependency</code>'ye <code>type</code> alanı + CPM'de tür bazlı hesap.</td></tr>
+    <tr><td>Görev atama ve son tarih yok</td><td><code>Task</code>'a <code>assigneeId</code>, <code>dueDate</code>; son tarih riskine göre sıralayan yeni strateji.</td></tr>
+    <tr><td>Her değişiklikte proje verisi yeniden yüklenir</td><td>Olay içeriğiyle istemci tarafında yama (patch); olay yükü zaten mevcut.</td></tr>
+  </table>
+  <div class="why gain" style="margin-top:22px;"><div class="lbl">Ana fikir</div><p>Önerilen geliştirmelerin hiçbiri mevcut sınıfların yeniden yazılmasını gerektirmez; seçilen desenler (Strategy, Observer, Repository, Abstract Factory) tam da bu tür değişiklikler için uzatma noktası sağlar.</p></div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 27. KAPANIŞ -->
+<section class="slide" style="padding:0; background:#0f172a; color:#fff;">
+  <div style="position:absolute; inset:0; background: radial-gradient(circle at 80% 30%, rgba(79,70,229,.5), transparent 45%);"></div>
+  <div style="position:absolute; left:72px; top:120px; width:1100px;">
+    <div style="font-size:15px; font-weight:700; letter-spacing:.16em; color:#a5b4fc; text-transform:uppercase;">Özet</div>
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-top:20px;">
+      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">15</div><div style="color:#cbd5e1; font-size:15px;">tasarım deseni, her biri gerekçeli</div></div>
+      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">4</div><div style="color:#cbd5e1; font-size:15px;">graf algoritması: Kahn, DFS, seviye, CPM</div></div>
+      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">63</div><div style="color:#cbd5e1; font-size:15px;">otomatik test, tamamı başarılı</div></div>
+      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">%40</div><div style="color:#cbd5e1; font-size:15px;">demo projede kısalan süre</div></div>
+    </div>
+    <div style="font-size:60px; font-weight:800; margin-top:70px;">Teşekkürler</div>
+    <div style="font-size:26px; color:#cbd5e1; margin-top:6px;">Sorularınız?</div>
+    <div style="font-size:15px; color:#94a3b8; margin-top:40px;">Kaynak kod ve dokümantasyon: github.com/PRDEXEPRO/TaskForge · docs/RAPOR.md · docs/diagrams/</div>
+  </div>
+</section>
+
+<script>
+  // Slayt 9: desen başına katılımcı sınıf/arayüz sayısı (kaynak koddan sayıldı)
+  const data = [
+    ['Repository', 18, '6 arayüz + 12 uygulama', '#be123c'],
+    ['Template Method', 10, '2 soyut sınıf + 8 alt sınıf', '#4f46e5'],
+    ['Chain of Responsibility', 7, 'soyut kural + 5 kural + zincir', '#4f46e5'],
+    ['State', 6, 'arayüz + taban + 3 durum + makine', '#4f46e5'],
+    ['Observer', 6, 'olay yolu + 3 yayıncı + 2 abone', '#4f46e5'],
+    ['Facade', 6, 'cephe + 5 alt sistem', '#b45309'],
+    ['Strategy', 4, 'arayüz + 3 strateji', '#4f46e5'],
+    ['Abstract Factory', 3, 'arayüz + 2 somut fabrika', '#0f766e'],
+    ['Builder', 2, 'builder + ürün (graf)', '#0f766e'],
+    ['Factory', 1, '3 stratejiyi üretir', '#0f766e'],
+    ['Singleton', 1, 'Database', '#0f766e'],
+    ['Dependency Injection', 1, 'tek kök, 15 nesneyi bağlar', '#be123c'],
+  ];
+  const max = 18;
+  document.getElementById('bars').innerHTML = data.map(([n, v, d, c]) => `
+    <div style="display:grid; grid-template-columns:190px 1fr; align-items:center; gap:10px; margin-bottom:7px;">
+      <div style="font-size:14px; font-weight:600; color:#0f172a; text-align:right;">${n}</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div style="height:22px; width:${Math.max(v / max * 300, 6)}px; background:${c}; border-radius:4px;"></div>
+        <b style="font-size:14px; color:#0f172a;">${v}</b><span style="font-size:12.5px; color:#64748b; white-space:nowrap;">${d}</span>
+      </div>
+    </div>`).join('');
+</script>
+</body>
+</html>

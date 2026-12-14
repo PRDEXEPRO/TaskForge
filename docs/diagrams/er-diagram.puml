@@ -1,0 +1,76 @@
+@startuml er-diagram
+title Varlık-İlişki (ER) Diyagramı — MySQL şeması
+hide circle
+skinparam linetype ortho
+
+entity users {
+  * id : INT UNSIGNED <<PK>>
+  --
+  * name : VARCHAR(100)
+  * email : VARCHAR(190) <<UNIQUE>>
+  * password_hash : VARCHAR(255)
+  * created_at : DATETIME
+}
+
+entity projects {
+  * id : INT UNSIGNED <<PK>>
+  --
+  * name : VARCHAR(150)
+  description : TEXT
+  * owner_id : INT UNSIGNED <<FK>>
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity project_members {
+  * project_id : INT UNSIGNED <<PK, FK>>
+  * user_id : INT UNSIGNED <<PK, FK>>
+  --
+  * role : ENUM('OWNER','MEMBER')
+  * joined_at : DATETIME
+}
+
+entity tasks {
+  * id : INT UNSIGNED <<PK>>
+  --
+  * project_id : INT UNSIGNED <<FK>>
+  * title : VARCHAR(200)
+  description : TEXT
+  * priority : ENUM('LOW','MEDIUM','HIGH','CRITICAL')
+  * duration_hours : DECIMAL(7,2) <<CHECK > 0>>
+  * status : ENUM('TODO','IN_PROGRESS','DONE')
+  completed_at : DATETIME
+  * created_at : DATETIME
+  * updated_at : DATETIME
+}
+
+entity task_dependencies {
+  * id : INT UNSIGNED <<PK>>
+  --
+  * project_id : INT UNSIGNED <<FK>>
+  * task_id : INT UNSIGNED <<FK>>
+  * depends_on_task_id : INT UNSIGNED <<FK>>
+  * created_at : DATETIME
+  <<UNIQUE(task_id, depends_on_task_id)>>
+}
+
+entity activity_logs {
+  * id : INT UNSIGNED <<PK>>
+  --
+  * project_id : INT UNSIGNED <<FK>>
+  user_id : INT UNSIGNED <<FK>>
+  * type : VARCHAR(50)
+  * message : VARCHAR(500)
+  * created_at : DATETIME
+}
+
+users ||--o{ projects : "sahibidir"
+users ||--o{ project_members : "üyedir"
+projects ||--|{ project_members : "üyeleri"
+projects ||--o{ tasks : "içerir"
+projects ||--o{ task_dependencies : "kapsar"
+tasks ||--o{ task_dependencies : "bağımlı görev (task_id)"
+tasks ||--o{ task_dependencies : "ön koşul (depends_on_task_id)"
+projects ||--o{ activity_logs : "günlük"
+users |o--o{ activity_logs : "yapan"
+@enduml

@@ -1,0 +1,83 @@
+@startuml use-case-diagram
+title TaskForge — UML Kullanım Senaryosu (Use Case) Diyagramı
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #EEF0FF
+  BorderColor #4F46E5
+}
+
+actor "Ziyaretçi" as Guest
+actor "Kayıtlı Kullanıcı" as User
+actor "Proje Üyesi" as Member
+actor "Proje Sahibi" as Owner
+
+' Aktör genelleştirmeleri: Sahip bir Üyedir, Üye bir Kayıtlı Kullanıcıdır.
+Owner -|> Member
+Member -|> User
+
+rectangle "TaskForge — Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi" {
+  usecase "UC01 Kayıt ol" as UC01
+  usecase "UC02 Giriş yap" as UC02
+  usecase "UC03 Projeleri listele" as UC03
+  usecase "UC04 Proje oluştur" as UC04
+  usecase "UC05 Projeyi düzenle / sil" as UC05
+  usecase "UC06 Üye ekle / çıkar" as UC06
+
+  usecase "UC07 Görev oluştur / düzenle / sil" as UC07
+  usecase "UC08 Görev durumunu değiştir\n(başlat, tamamla, duraklat, yeniden aç)" as UC08
+  usecase "Ön koşulları denetle" as INC_PRE
+
+  usecase "UC09 Bağımlılık tanımla" as UC09
+  usecase "UC10 Bağımlılık kaldır" as UC10
+  usecase "Bağımlılık kurallarını doğrula" as INC_VAL
+  usecase "Döngüsel bağımlılığı tespit et" as INC_CYCLE
+
+  usecase "UC11 Akıllı iş sıralamasını görüntüle" as UC11
+  usecase "Sıralama stratejisi seç" as EXT_STRAT
+  usecase "UC12 Paralel yürütülebilecek\ngörevleri görüntüle" as UC12
+  usecase "UC13 Kritik yolu ve proje\nsüresini görüntüle" as UC13
+  usecase "UC14 Bağımlılık grafını görüntüle" as UC14
+
+  usecase "UC15 Etkinlik akışını görüntüle" as UC15
+  usecase "UC16 Gerçek zamanlı güncelleme al" as UC16
+  usecase "Değişikliği yayınla" as INC_PUB
+}
+
+Guest --> UC01
+Guest --> UC02
+
+User --> UC03
+User --> UC04
+
+Member --> UC07
+Member --> UC08
+Member --> UC09
+Member --> UC10
+Member --> UC11
+Member --> UC12
+Member --> UC13
+Member --> UC14
+Member --> UC15
+Member --> UC16
+
+Owner --> UC05
+Owner --> UC06
+
+UC08 ..> INC_PRE : <<include>>
+UC09 ..> INC_VAL : <<include>>
+INC_VAL ..> INC_CYCLE : <<include>>
+UC11 ..> INC_CYCLE : <<include>>
+EXT_STRAT ..> UC11 : <<extend>>
+UC12 ..> INC_CYCLE : <<include>>
+UC13 ..> INC_CYCLE : <<include>>
+
+UC07 ..> INC_PUB : <<include>>
+UC08 ..> INC_PUB : <<include>>
+UC09 ..> INC_PUB : <<include>>
+UC10 ..> INC_PUB : <<include>>
+UC06 ..> INC_PUB : <<include>>
+INC_PUB ..> UC16 : tetikler
+
+@enduml

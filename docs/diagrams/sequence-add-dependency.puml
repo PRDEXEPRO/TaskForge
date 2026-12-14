@@ -1,0 +1,59 @@
+@startuml sequence-add-dependency
+title Sıra Diyagramı — Bağımlılık ekleme (döngü kontrolü ve gerçek zamanlı yayın)
+autonumber
+skinparam responseMessageBelowArrow true
+
+actor "Proje Üyesi A" as A
+participant "React İstemcisi (A)" as UI
+participant "Express Ara Katmanları\n(authenticate, requireProjectAccess, validate)" as MW
+participant DependencyController as C
+participant DependencyService as S
+participant KeyedLock as L
+participant "ITaskRepository /\nIDependencyRepository" as R
+participant DependencyGraphBuilder as B
+participant DependencyValidationChain as V
+participant CycleRule as CR
+participant InMemoryEventBus as BUS
+participant ActivityService as ACT
+participant SocketGateway as GW
+participant "React İstemcisi (B)" as UIB
+
+A -> UI : "B görevi, A görevine bağımlı" seçer
+UI -> MW : POST /api/projects/7/dependencies\n{ taskId, dependsOnTaskId }
+MW -> MW : JWT doğrula, üyeliği denetle,\nZod ile gövdeyi doğrula
+MW -> C : create(req, res)
+C -> S : add(actor, projectId, input)
+S -> L : runExclusive("project:7", work)
+activate L
+L -> S : validateAndCreate()
+S -> R : findById(task), findById(dependsOn),\nfindByProject(...) (paralel)
+R --> S : görevler, mevcut bağımlılıklar
+S -> B : from(tasks, dependencies)
+B --> S : DependencyGraph
+S -> V : validate(candidate)
+V -> V : SelfDependency → SameProject →\nDuplicate → StatusConsistency
+V -> CR : validate(candidate)
+CR -> CR : graph.findPath(task, dependsOn)  (BFS)
+
+alt yol bulundu (döngü oluşacak)
+  CR --> S : throw CycleDetectedError(cycle)
+  S --> C : hata
+  C --> MW : next(error)
+  MW --> UI : 409 { code: "CYCLE_DETECTED", details.cycle }
+  UI --> A : Döngü yolunu gösterir\n(C → A → B → C)
+else döngü yok
+  CR --> S : geçerli
+  S -> R : create(dependency)
+  R --> S : Dependency
+  S -> BUS : publish(DEPENDENCY_ADDED)
+  BUS -> ACT : handle(event)
+  ACT -> R : activityLog.create(...)
+  BUS -> GW : handle(event)
+  GW -> UIB : emit("project:event") → oda: project:7
+  UIB -> UIB : bildirim gösterir,\nverileri ve planı yeniden yükler
+  S --> C : Dependency
+  deactivate L
+  C --> UI : 201 { dependency }
+  UI -> UI : planı yeniden yükler
+end
+@enduml
