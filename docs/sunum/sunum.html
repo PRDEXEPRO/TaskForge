@@ -27,7 +27,6 @@
   .slide::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 6px; background: var(--indigo); }
   .foot { position: absolute; left: 64px; right: 64px; bottom: 18px; display: flex; justify-content: space-between;
           font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
-  .foot .pn::after { content: counter(slide) " / 27"; }
   .kicker { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--indigo); margin-bottom: 6px; }
   h2 { font-size: 34px; line-height: 1.15; margin: 0 0 22px; color: var(--ink); font-weight: 700; }
   h3 { font-size: 19px; margin: 0 0 8px; color: var(--ink); }
@@ -46,11 +45,14 @@
   .card h3 { font-size: 17px; }
   .card p, .card li { font-size: 15px; }
   .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; letter-spacing: .02em; white-space: nowrap; }
-  .t-beh { background: var(--indigo-soft); color: var(--indigo-ink); }
-  .t-cre { background: var(--teal-soft); color: var(--teal); }
-  .t-str { background: var(--amber-soft); color: var(--amber); }
-  .t-arc { background: var(--rose-soft); color: var(--rose); }
-  .t-fe  { background: var(--sky-soft); color: var(--sky); }
+  .t-beh { background: #ddeafb; color: #1757ac; }
+  .t-cre { background: #fde3d6; color: #a4461a; }
+  .t-str { background: #d3f4ec; color: #00705a; }
+  .t-arc { background: #fcefc9; color: #7a5300; }
+  .t-fe  { background: #fbe1ec; color: #a8325f; }
+  .chart-note { font-size: 12.5px; color: #666; }
+  .lg { display:inline-flex; align-items:center; gap:6px; margin-right:16px; font-size:13px; color:#444; }
+  .lg i { display:inline-block; width:14px; height:14px; border-radius:3px; }
   .t-ok  { background: var(--green-soft); color: var(--green); }
   pre.code { margin: 0; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font-family: "Cascadia Mono", Consolas, monospace;
              font-size: 13.5px; line-height: 1.5; white-space: pre; overflow: hidden; }
@@ -136,13 +138,13 @@
     <div class="row"><span class="num">1</span><div><h3>Problem ve gereksinimler</h3><p class="muted small">Neyi, kimin için çözüyoruz?</p></div></div>
     <div class="row"><span class="num">5</span><div><h3>UML diyagramları</h3><p class="muted small">Sınıf diyagramı ve kullanım senaryoları</p></div></div>
     <div class="row"><span class="num">2</span><div><h3>Teknoloji ve mimari</h3><p class="muted small">Katmanlı + olay güdümlü istemci–sunucu mimarisi</p></div></div>
-    <div class="row"><span class="num">6</span><div><h3>Algoritmalar ve örnek proje</h3><p class="muted small">Kahn, DFS, paralel aşamalar, kritik yol</p></div></div>
+    <div class="row"><span class="num">6</span><div><h3>Algoritmalar ve örnek proje</h3><p class="muted small">Kahn, DFS, kritik yol, Gantt, performans ölçümü</p></div></div>
     <div class="row"><span class="num" style="background:var(--amber)">3</span><div><h3>Tasarım desenleri — ana bölüm</h3><p class="muted small">15 desen: hangisi, nerede, kaç kez, neden?</p></div></div>
     <div class="row"><span class="num">7</span><div><h3>Tasarım ilkeleri</h3><p class="muted small">SOLID, DRY, KISS, YAGNI, bağlılık ve uyum</p></div></div>
     <div class="row"><span class="num" style="background:var(--amber)">4</span><div><h3>Desenlerin birlikte çalışması</h3><p class="muted small">Tek bir isteğin katmanlardan geçişi</p></div></div>
     <div class="row"><span class="num">8</span><div><h3>Kalite, test ve canlı demo</h3><p class="muted small">63 test, güvenlik, sınırlılıklar</p></div></div>
   </div>
-  <div class="why" style="margin-top:26px;"><p>Değerlendirmenin <b>%45</b>'i mimari ve tasarım desenlerine ayrıldığı için sunumun en büyük bölümü (slayt 6–17) bu konuya ayrılmıştır.</p></div>
+  <div class="why" style="margin-top:26px;"><p>Değerlendirmenin <b>%45</b>'i mimari ve tasarım desenlerine ayrıldığı için sunumun en büyük bölümü (slayt 6–18) bu konuya ayrılmıştır.</p></div>
   <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
 </section>
 
@@ -374,18 +376,8 @@
         <div class="kpi"><div class="v">48</div><div class="l">arayüz / tip sözleşmesi</div></div>
         <div class="kpi"><div class="v">10</div><div class="l">olay türü (Observer)</div></div>
       </div>
-      <h3 style="margin-top:22px;">Kategoriye göre dağılım</h3>
-      <div style="display:flex; height:30px; border-radius:8px; overflow:hidden; font-size:13px; font-weight:700; color:#fff; margin-bottom:10px;">
-        <div style="width:33.3%; background:#4f46e5; display:flex; align-items:center; justify-content:center;">5</div>
-        <div style="width:26.7%; background:#0f766e; display:flex; align-items:center; justify-content:center;">4</div>
-        <div style="width:13.3%; background:#b45309; display:flex; align-items:center; justify-content:center;">2</div>
-        <div style="width:13.3%; background:#be123c; display:flex; align-items:center; justify-content:center;">2</div>
-        <div style="width:13.4%; background:#0369a1; display:flex; align-items:center; justify-content:center;">2</div>
-      </div>
-      <div style="font-size:13.5px; line-height:1.9;">
-        <span class="tag t-beh">Davranışsal 5</span> <span class="tag t-cre">Yaratımsal 4</span> <span class="tag t-str">Yapısal 2</span>
-        <span class="tag t-arc">Mimari 2</span> <span class="tag t-fe">React 2</span>
-      </div>
+      <h3 style="margin-top:20px;">Kategoriye göre dağılım</h3>
+      <div style="display:flex; align-items:center; gap:22px;"><div id="donut"></div><div id="donutLegend"></div></div>
       <div class="why" style="margin-top:16px;"><p>GoF'un üç kategorisinin (yaratımsal, yapısal, davranışsal) hepsinden desen kullanıldı; her biri <b>somut bir problemi</b> çözdüğü için eklendi, "desen olsun diye" eklenmedi.</p></div>
     </div>
   </div>
@@ -409,7 +401,7 @@
         <text x="320" y="46" text-anchor="middle" font-weight="700">ISchedulingStrategy</text>
         <line x1="200" y1="54" x2="440" y2="54" stroke="#4f46e5"/>
         <text x="212" y="73">+ type, label, description</text>
-        <text x="212" y="89">+ schedule(graph): ExecutionStep[]</text>
+        <text x="212" y="89">+ createOrder(graph): number[]</text>
         </g>
         <!-- Factory -->
         <rect x="0" y="140" width="185" height="92" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
@@ -421,7 +413,7 @@
         <text x="320" y="168" text-anchor="middle" font-size="11.5" fill="#4f46e5">«abstract»</text>
         <text x="320" y="186" text-anchor="middle" font-weight="700" font-style="italic">KahnSchedulingStrategy</text>
         <line x1="200" y1="196" x2="440" y2="196" stroke="#4f46e5"/>
-        <text x="212" y="215">+ schedule()   <tspan fill="#b45309">«şablon metot»</tspan></text>
+        <text x="212" y="215">+ createOrder()   <tspan fill="#b45309">«şablon metot»</tspan></text>
         <text x="212" y="235"># prepare(graph)   <tspan fill="#0f766e">«kanca»</tspan></text>
         <text x="212" y="255" font-style="italic"># compare(a, b)   <tspan fill="#be123c">«soyut»</tspan></text>
         <!-- concrete -->
@@ -458,6 +450,27 @@
       <div class="why gain" style="margin-top:10px;"><div class="lbl">Kazanç</div><p>Yeni strateji = 1 sınıf + 1 satır. Mevcut kod değişmez (<b>OCP</b>).</p></div>
     </div>
   </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
+<!-- 10b. STRATEJİ KARŞILAŞTIRMASI -->
+<section class="slide">
+  <div class="kicker">3 · Strategy deseni iş başında — demo projesinin gerçek çıktısı</div>
+  <h2>Aynı proje, üç strateji: üç farklı yürütme sırası</h2>
+  <div id="strategyRows"></div>
+  <div style="margin:4px 0 16px 214px;">
+    <span class="lg" style="margin-right:6px;">Öncelik:</span>
+    <span class="lg"><i style="background:#b6d5f8"></i>Düşük</span><span class="lg"><i style="background:#6aabf1"></i>Orta</span>
+    <span class="lg"><i style="background:#2370cd"></i>Yüksek</span><span class="lg"><i style="background:#0f4a96"></i>Kritik</span>
+    <span class="lg"><i style="background:#f47230; height:5px; width:22px; border-radius:2px;"></i>Kritik yoldaki görev</span>
+    <span class="lg">✓ tamamlandı · ▶ devam ediyor</span>
+  </div>
+  <div class="grid g3" style="gap:16px;">
+    <div class="card soft"><h3>Önce öncelik</h3><p>Kritik işler (Backend API, Ödeme) hemen öne alınır; düşük öncelikli dokümantasyon sona kalır.</p></div>
+    <div class="card soft"><h3>Önce kısa iş</h3><p>Kısa işler öne çekilir; Backend API 3. sıradan <b>7. sıraya</b> düşer. Hızlı ilerleme görünür ama kritik yol gecikebilir.</p></div>
+    <div class="card soft"><h3>Önce kritik yol</h3><p>Bitiş tarihini belirleyen işler önce; 80 saat bolluğu olan Sunucu altyapısı <b>8. sıraya</b> kayar.</p></div>
+  </div>
+  <p class="chart-note" style="margin-top:10px;">Üç sıra da bağımlılıklara uyan geçerli bir topolojik sıradır. Tamamlanan ve devam eden görevler her stratejide başta yer alır.</p>
   <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
 </section>
 
@@ -920,6 +933,28 @@
   <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
 </section>
 
+<!-- 20b. PERFORMANS -->
+<section class="slide">
+  <div class="kicker">6 · Performans ölçümü</div>
+  <h2>Algoritmalar büyük projelerde de milisaniyeler içinde çalışır</h2>
+  <div class="grid" style="grid-template-columns: 770px 1fr; gap:24px;">
+    <div>
+      <p class="chart-note" style="margin-bottom:4px;">Ortalama çalışma süresi (ms) · rastgele bağımlılık grafı, görev başına 2 bağımlılık</p>
+      <div id="perfChart"></div>
+    </div>
+    <div>
+      <div class="kpis" style="grid-template-columns:1fr;">
+        <div class="kpi"><div class="v">~5 ms</div><div class="l">1 000 görevlik projenin tam analizi</div></div>
+        <div class="kpi"><div class="v">~42 ms</div><div class="l">10 000 görev + 20 000 bağımlılık</div></div>
+        <div class="kpi"><div class="v">~350 ms</div><div class="l">50 000 görev (uç senaryo)</div></div>
+      </div>
+      <div class="why" style="margin-top:14px;"><p>Görev sayısı 50 katına çıkınca süre <b>60–80 kat</b> artıyor: O(V+E) ve O((V+E)·log V) karmaşıklığının beklenen davranışı. En pahalı adım, öncelik kuyruklu sıralama (log V çarpanı).</p></div>
+      <p class="chart-note" style="margin-top:10px;">Tam analiz = graf kurma + döngü + sıralama (kritik yol stratejisi) + paralel aşama + CPM. Geliştirme bilgisayarında, derlenmiş kodla, 5 tekrar ortalaması; değerler donanıma göre değişir.</p>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
 <!-- 21. ÖRNEK PROJE -->
 <section class="slide" style="padding-top:38px;">
   <div class="kicker">6 · Örnek: "E-Ticaret Sitesi Lansmanı" demo projesi</div>
@@ -982,6 +1017,24 @@
   <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
 </section>
 
+<!-- 21b. GANTT -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">6 · Kritik yol zaman çizelgesi — CriticalPathAnalyzer çıktısı</div>
+  <h2 style="margin-bottom:8px;">Hangi görev ne zaman başlar, ne kadar gecikebilir?</h2>
+  <div style="margin-bottom:2px;">
+    <span class="lg"><i style="background:#f47230"></i>Kritik görev (bolluk 0)</span>
+    <span class="lg"><i style="background:#257de0"></i>Kritik olmayan görev</span>
+    <span class="lg"><i style="border:1.5px dashed #8a8a8a; background:#fff;"></i>Bolluk: proje gecikmeden kaydırılabilecek süre</span>
+  </div>
+  <div id="gantt"></div>
+  <div class="grid g3" style="gap:14px;">
+    <div class="card soft tight"><p><b>Bolluk 0:</b> kritik yoldaki 6 görevden biri 1 saat gecikirse proje de 1 saat gecikir.</p></div>
+    <div class="card soft tight"><p><b>80 sa bolluk:</b> Sunucu altyapısı 80 saate kadar ertelenebilir; ekip önce kritik işlere odaklanabilir.</p></div>
+    <div class="card soft tight"><p><b>Paralellik:</b> Backend (40 sa) ve Frontend (32 sa) aynı anda yürür; sıralı 154 sa yerine 92 sa.</p></div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
 <!-- 22. SOLID -->
 <section class="slide">
   <div class="kicker">7 · Tasarım ilkeleri</div>
@@ -1018,6 +1071,29 @@
   <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
 </section>
 
+<!-- 23b. KOD TABANI -->
+<section class="slide" style="padding-top:38px;">
+  <div class="kicker">8 · Kod tabanı sayılarla</div>
+  <h2 style="margin-bottom:10px;">Kod nerede yoğunlaşıyor?</h2>
+  <div class="grid" style="grid-template-columns: 1.4fr 1fr; gap:30px;">
+    <div>
+      <div style="margin-bottom:6px;"><span class="lg"><i style="background:#257de0"></i>Backend</span><span class="lg"><i style="background:#f47230"></i>Frontend</span><span class="lg"><i style="background:#00b894"></i>Test ve doküman</span><span class="chart-note">satır sayısı, klasör bazında</span></div>
+      <div id="locChart"></div>
+    </div>
+    <div>
+      <div class="kpis" style="grid-template-columns:1fr 1fr;">
+        <div class="kpi"><div class="v">3 565</div><div class="l">satır backend (47 dosya)</div></div>
+        <div class="kpi"><div class="v">2 565</div><div class="l">satır frontend (20 dosya + CSS)</div></div>
+        <div class="kpi"><div class="v">792</div><div class="l">satır test (7 dosya)</div></div>
+        <div class="kpi"><div class="v">2 106</div><div class="l">satır doküman (rapor, rehber, 7 UML)</div></div>
+      </div>
+      <div class="why" style="margin-top:16px;"><div class="lbl">%36 saf mantık</div><p>domain + graph + validation = <b>1 287 satır</b>, backend'in %36'sı. Bu kod Express, MySQL ve Socket.IO'yu hiç tanımaz; bu yüzden tek başına test edilir.</p></div>
+      <div class="why" style="margin-top:10px;"><div class="lbl">En büyük klasör: depolar</div><p>Aynı 6 arayüzün iki uygulaması (MySQL + bellek) burada: Abstract Factory'nin bilinçli bedeli.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>TaskForge · Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi</span><span class="pn"></span></div>
+</section>
+
 <!-- 24. KALİTE & TEST -->
 <section class="slide">
   <div class="kicker">8 · Çalışabilirlik ve kod kalitesi</div>
@@ -1025,21 +1101,15 @@
   <div class="kpis" style="grid-template-columns: repeat(5, 1fr); margin-bottom:20px;">
     <div class="kpi"><div class="v" style="color:#15803d">63/63</div><div class="l">test başarılı (7 dosya)</div></div>
     <div class="kpi"><div class="v">23</div><div class="l">REST uç noktası</div></div>
-    <div class="kpi"><div class="v">~3 600</div><div class="l">satır backend (47 dosya)</div></div>
-    <div class="kpi"><div class="v">~1 700</div><div class="l">satır frontend (20 dosya)</div></div>
+    <div class="kpi"><div class="v">46</div><div class="l">birim testi (algoritma, kural, domain)</div></div>
+    <div class="kpi"><div class="v">17</div><div class="l">entegrasyon testi (REST + soket)</div></div>
     <div class="kpi"><div class="v">strict</div><div class="l">TypeScript, iki tarafta</div></div>
   </div>
   <div class="grid" style="grid-template-columns: 1.25fr 1fr; gap:26px;">
-    <table>
-      <tr><th>Test dosyası</th><th>Neyi doğrular?</th></tr>
-      <tr><td><code>DependencyGraph</code></td><td>Graf, Builder, döngü yolu, 20 000 düğümde yığın taşmaması</td></tr>
-      <tr><td><code>scheduling</code></td><td>Öncelik kuyruğu, 3 strateji, Factory, rastgele graf</td></tr>
-      <tr><td><code>analysis</code></td><td>Paralel aşamalar, ES/EF/LS/LF elle hesaplananla aynı</td></tr>
-      <tr><td><code>DependencyValidationChain</code></td><td>5 kural, döngü yolu <code>C → A → B → C</code></td></tr>
-      <tr><td><code>domain</code></td><td>State geçişleri, Observer hata izolasyonu, KeyedLock</td></tr>
-      <tr><td><code>api</code> (Supertest)</td><td>Uçtan uca REST: 401/403/404/409/422, kaskad silme</td></tr>
-      <tr><td><code>realtime</code></td><td>Gerçek Socket.IO: üye olayı alır, üye olmayan alamaz</td></tr>
-    </table>
+    <div>
+      <div style="margin-bottom:8px;"><span class="lg"><i style="background:#257de0"></i>Birim testi</span><span class="lg"><i style="background:#f47230"></i>Entegrasyon testi</span><span class="chart-note">dosya başına test sayısı</span></div>
+      <div id="testChart"></div>
+    </div>
     <div>
       <div class="card" style="margin-bottom:12px;"><h3>Güvenlik</h3><ul class="small"><li>Parolalar bcrypt ile özetlenir; yanıtlarda asla dönmez.</li><li>JWT ile REST ve soket bağlantısı doğrulanır.</li><li>Her proje isteğinde üyelik/sahiplik kontrolü.</li><li>Tüm SQL parametreli; tüm girdiler zod ile doğrulanır.</li></ul></div>
       <div class="card"><h3>Hata yönetimi</h3><p>Her hata <code>AppError</code> alt sınıfıdır ve kendi HTTP kodunu taşır. Yanıt biçimi tek tiptir: <code>{ error: { code, message, details } }</code>. Arayüz bu bilgiyle döngü yolunu veya engelleyen görevleri gösterir.</p></div>
@@ -1102,7 +1172,7 @@ npm run dev</pre>
     <div style="font-size:15px; font-weight:700; letter-spacing:.16em; color:#a5b4fc; text-transform:uppercase;">Özet</div>
     <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px; margin-top:20px;">
       <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">15</div><div style="color:#cbd5e1; font-size:15px;">tasarım deseni, her biri gerekçeli</div></div>
-      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">4</div><div style="color:#cbd5e1; font-size:15px;">graf algoritması: Kahn, DFS, seviye, CPM</div></div>
+      <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">~42 ms</div><div style="color:#cbd5e1; font-size:15px;">10 000 görevlik projenin tam analizi</div></div>
       <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">63</div><div style="color:#cbd5e1; font-size:15px;">otomatik test, tamamı başarılı</div></div>
       <div style="border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:16px;"><div style="font-size:34px; font-weight:800;">%40</div><div style="color:#cbd5e1; font-size:15px;">demo projede kısalan süre</div></div>
     </div>
@@ -1114,19 +1184,20 @@ npm run dev</pre>
 
 <script>
   // Slayt 9: desen başına katılımcı sınıf/arayüz sayısı (kaynak koddan sayıldı)
+  const CAT = { beh: '#257de0', cre: '#f47230', str: '#00b894', arc: '#f2a600', fe: '#ee7fac' };
   const data = [
-    ['Repository', 18, '6 arayüz + 12 uygulama', '#be123c'],
-    ['Template Method', 10, '2 soyut sınıf + 8 alt sınıf', '#4f46e5'],
-    ['Chain of Responsibility', 7, 'soyut kural + 5 kural + zincir', '#4f46e5'],
-    ['State', 6, 'arayüz + taban + 3 durum + makine', '#4f46e5'],
-    ['Observer', 6, 'olay yolu + 3 yayıncı + 2 abone', '#4f46e5'],
-    ['Facade', 6, 'cephe + 5 alt sistem', '#b45309'],
-    ['Strategy', 4, 'arayüz + 3 strateji', '#4f46e5'],
-    ['Abstract Factory', 3, 'arayüz + 2 somut fabrika', '#0f766e'],
-    ['Builder', 2, 'builder + ürün (graf)', '#0f766e'],
-    ['Factory', 1, '3 stratejiyi üretir', '#0f766e'],
-    ['Singleton', 1, 'Database', '#0f766e'],
-    ['Dependency Injection', 1, 'tek kök, 15 nesneyi bağlar', '#be123c'],
+    ['Repository', 18, '6 arayüz + 12 uygulama', CAT.arc],
+    ['Template Method', 10, '2 soyut sınıf + 8 alt sınıf', CAT.beh],
+    ['Chain of Responsibility', 7, 'soyut kural + 5 kural + zincir', CAT.beh],
+    ['State', 6, 'arayüz + taban + 3 durum + makine', CAT.beh],
+    ['Observer', 6, 'olay yolu + 3 yayıncı + 2 abone', CAT.beh],
+    ['Facade', 6, 'cephe + 5 alt sistem', CAT.str],
+    ['Strategy', 4, 'arayüz + 3 strateji', CAT.beh],
+    ['Abstract Factory', 3, 'arayüz + 2 somut fabrika', CAT.cre],
+    ['Builder', 2, 'builder + ürün (graf)', CAT.cre],
+    ['Factory', 1, '3 stratejiyi üretir', CAT.cre],
+    ['Singleton', 1, 'Database', CAT.cre],
+    ['Dependency Injection', 1, 'tek kök, 15 nesneyi bağlar', CAT.arc],
   ];
   const max = 18;
   document.getElementById('bars').innerHTML = data.map(([n, v, d, c]) => `
@@ -1137,6 +1208,155 @@ npm run dev</pre>
         <b style="font-size:14px; color:#0f172a;">${v}</b><span style="font-size:12.5px; color:#64748b; white-space:nowrap;">${d}</span>
       </div>
     </div>`).join('');
+
+  // ---------- Ortak ----------
+  const INK = '#191919', MUTED = '#666666', GRID = '#e7e7e7', AXIS = '#c2c2c2';
+  const BLUE = '#257de0', ORANGE = '#f47230', AQUA = '#00b894', YELLOW = '#f2a600', MAGENTA = '#ee7fac';
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const txt = (x, y, t, o = {}) =>
+    `<text x="${x}" y="${y}" font-size="${o.size || 12.5}" fill="${o.fill || MUTED}" text-anchor="${o.anchor || 'start'}" font-weight="${o.weight || 400}">${esc(t)}</text>`;
+  const fmt = (n) => n.toLocaleString('tr-TR');
+
+  // ---------- Slayt 9: kategori halkası ----------
+  (function donut() {
+    const parts = [['Davranışsal', 5, BLUE], ['Yaratımsal', 4, ORANGE], ['Yapısal', 2, AQUA], ['Mimari', 2, YELLOW], ['React', 2, MAGENTA]];
+    const total = 15, r = 62, sw = 24, C = 2 * Math.PI * r, gap = 3;
+    let off = 0, arcs = '';
+    for (const [, v, c] of parts) {
+      const len = (v / total) * C;
+      arcs += `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-dasharray="${len - gap} ${C - len + gap}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`;
+      off += len;
+    }
+    document.getElementById('donut').innerHTML =
+      `<svg width="160" height="160" viewBox="0 0 160 160">${arcs}${txt(80, 80, '15', { size: 28, fill: INK, anchor: 'middle', weight: 800 })}${txt(80, 100, 'desen', { anchor: 'middle', size: 12.5 })}</svg>`;
+    document.getElementById('donutLegend').innerHTML = parts.map(([n, v, c]) =>
+      `<div style="display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:5px; color:${INK};"><i style="width:14px;height:14px;border-radius:3px;background:${c};display:inline-block"></i><b style="width:18px">${v}</b>${n} <span style="color:${MUTED}">%${Math.round(v / total * 100)}</span></div>`).join('');
+  })();
+
+  // ---------- Strateji karşılaştırması ----------
+  (function strategies() {
+    const T = {
+      req: ['Gereksinim analizi', 'HIGH', 8, true, '✓'], db: ['Veritabanı tasarımı', 'HIGH', 12, true, '▶'],
+      ux: ['UI/UX tasarımı', 'MEDIUM', 16, false, ''], be: ['Backend API', 'CRITICAL', 40, true, ''],
+      fe: ['Frontend', 'HIGH', 32, false, ''], pay: ['Ödeme entegr.', 'CRITICAL', 16, true, ''],
+      doc: ['Kullanıcı dokümanı', 'LOW', 6, false, ''], srv: ['Sunucu altyapısı', 'MEDIUM', 8, false, ''],
+      it: ['Entegrasyon testleri', 'HIGH', 12, true, ''], go: ['Canlıya alma', 'CRITICAL', 4, true, ''],
+    };
+    const FILL = { LOW: '#b6d5f8', MEDIUM: '#6aabf1', HIGH: '#2370cd', CRITICAL: '#0f4a96' };
+    const DARK = { LOW: false, MEDIUM: false, HIGH: true, CRITICAL: true };
+    const rows = [
+      ['Önce öncelik', 'Kritik › Yüksek › Orta › Düşük', ['req', 'db', 'be', 'pay', 'srv', 'ux', 'fe', 'it', 'doc', 'go']],
+      ['Önce kısa iş', 'Süresi kısa olan önce', ['req', 'db', 'srv', 'ux', 'fe', 'doc', 'be', 'pay', 'it', 'go']],
+      ['Önce kritik yol', 'Kalan yolu en uzun olan önce', ['req', 'db', 'be', 'ux', 'fe', 'pay', 'it', 'srv', 'doc', 'go']],
+    ];
+    document.getElementById('strategyRows').innerHTML = rows.map(([title, sub, order]) => `
+      <div style="display:grid; grid-template-columns: 200px repeat(10, 1fr); gap:6px; align-items:stretch; margin-bottom:10px;">
+        <div style="padding-right:8px; align-self:center;"><div style="font-size:16px; font-weight:700; color:${INK}">${title}</div><div style="font-size:12.5px; color:${MUTED}">${sub}</div></div>
+        ${order.map((k, i) => {
+          const [name, pr, dur, crit, st] = T[k];
+          const fg = DARK[pr] ? '#ffffff' : INK, sub2 = DARK[pr] ? '#dbe8fb' : '#334155';
+          return `<div style="background:${FILL[pr]}; color:${fg}; border-radius:8px; padding:7px 8px 6px; height:74px; position:relative; overflow:hidden;">
+            <div style="font-size:11.5px; color:${sub2}; font-weight:700;">${i + 1}. ${st}</div>
+            <div style="font-size:12.5px; font-weight:700; line-height:1.2; margin-top:2px;">${name}</div>
+            <div style="font-size:11.5px; color:${sub2}; position:absolute; bottom:9px;">${dur} sa</div>
+            ${crit ? `<div style="position:absolute; left:0; right:0; bottom:0; height:5px; background:${ORANGE};"></div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+  })();
+
+  // ---------- Performans çizgi grafiği ----------
+  (function perf() {
+    const N = [1000, 5000, 10000, 20000, 50000];
+    const S = [
+      ['Sıralama (Kahn)', [1.98, 8.05, 17.88, 43.47, 155.37], BLUE],
+      ['Kritik yol (CPM)', [1.13, 4.9, 9.87, 22.7, 78.12], ORANGE],
+      ['Graf kurma', [0.66, 3.49, 5.35, 11.13, 50.1], AQUA],
+      ['Paralel aşamalar', [0.65, 2.3, 5.12, 10.85, 39.7], YELLOW],
+      ['Döngü tespiti', [0.35, 1.63, 3.8, 9.12, 23.03], MAGENTA],
+    ];
+    const L = 52, R = 580, T = 18, B = 398, W = 770, H = 440;
+    const x = (n) => L + (n / 50000) * (R - L), y = (v) => B - (v / 160) * (B - T);
+    let g = '';
+    for (const v of [0, 40, 80, 120, 160]) g += `<line x1="${L}" x2="${R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? GRID : AXIS}" stroke-width="1"/>` + txt(L - 8, y(v) + 4, v, { anchor: 'end' });
+    for (const n of [0, 10000, 20000, 30000, 40000, 50000]) g += txt(x(n), B + 20, n ? fmt(n) : '0', { anchor: 'middle' });
+    g += txt((L + R) / 2, B + 40, 'Görev sayısı (bağımlılık sayısı ≈ 2 × görev)', { anchor: 'middle' });
+    g += `<text x="14" y="${(T + B) / 2}" font-size="12.5" fill="${MUTED}" text-anchor="middle" transform="rotate(-90 14 ${(T + B) / 2})">milisaniye</text>`;
+    for (const [name, vals, c] of S) {
+      g += `<polyline fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" points="${vals.map((v, i) => `${x(N[i])},${y(v)}`).join(' ')}"/>`;
+      g += vals.map((v, i) => `<circle cx="${x(N[i])}" cy="${y(v)}" r="4" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('');
+      const last = vals[vals.length - 1];
+      g += `<text x="${R + 12}" y="${y(last) + 4}" font-size="13" fill="${INK}"><tspan font-weight="700">${String(Math.round(last))} ms</tspan><tspan fill="${MUTED}"> ${esc(name)}</tspan></text>`;
+    }
+    document.getElementById('perfChart').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  })();
+
+  // ---------- Gantt (CPM) ----------
+  (function gantt() {
+    const rows = [
+      ['Gereksinim analizi', 0, 8, 8, true, '✓'], ['Sunucu altyapısı kurulumu', 0, 8, 88, false, ''],
+      ['Veritabanı tasarımı', 8, 20, 20, true, '▶'], ['UI/UX tasarımı', 8, 24, 44, false, ''],
+      ['Backend API geliştirme', 20, 60, 60, true, ''], ['Frontend geliştirme', 24, 56, 76, false, ''],
+      ['Kullanıcı dokümantasyonu', 56, 62, 88, false, ''], ['Ödeme entegrasyonu', 60, 76, 76, true, ''],
+      ['Entegrasyon testleri', 76, 88, 88, true, ''], ['Canlıya alma', 88, 92, 92, true, ''],
+    ];
+    const X0 = 232, X1 = 1110, T = 10, RH = 33, BH = 21;
+    const x = (h) => X0 + (h / 96) * (X1 - X0), B = T + rows.length * RH;
+    let g = '';
+    for (let h = 0; h <= 96; h += 8) g += `<line x1="${x(h)}" x2="${x(h)}" y1="${T}" y2="${B}" stroke="${h ? GRID : AXIS}"/>` + txt(x(h), B + 18, h, { anchor: 'middle' });
+    g += txt(X1, B + 36, 'saat', { anchor: 'end' });
+    rows.forEach(([name, es, ef, lf, crit, st], i) => {
+      const yy = T + i * RH + (RH - BH) / 2, c = crit ? ORANGE : BLUE;
+      g += `<text x="${X0 - 12}" y="${yy + 15}" font-size="13.5" fill="${INK}" text-anchor="end" font-weight="${crit ? 700 : 400}">${st ? st + ' ' : ''}${esc(name)}</text>`;
+      if (lf > ef) {
+        g += `<rect x="${x(ef) + 2}" y="${yy}" width="${x(lf) - x(ef) - 2}" height="${BH}" rx="4" fill="#fff" stroke="#8a8a8a" stroke-width="1.3" stroke-dasharray="5 3"/>`;
+        if (x(lf) - x(ef) > 90) g += txt((x(ef) + x(lf)) / 2, yy + 15, `bolluk ${lf - ef} sa`, { anchor: 'middle', size: 12 });
+      }
+      g += `<rect x="${x(es)}" y="${yy}" width="${x(ef) - x(es)}" height="${BH}" rx="4" fill="${c}"/>`;
+      const label = `${ef - es} sa`, wpx = x(ef) - x(es);
+      g += wpx > 44 ? txt(x(es) + 8, yy + 15, label, { fill: '#fff', weight: 700, size: 12 }) : txt(x(es) - 6, yy + 15, label, { fill: INK, weight: 700, size: 12, anchor: 'end' });
+    });
+    g += `<line x1="${x(92)}" x2="${x(92)}" y1="${T - 6}" y2="${B}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    g += txt(x(92) - 6, T + 4, 'Bitiş: 92 sa', { anchor: 'end', fill: INK, weight: 700 });
+    document.getElementById('gantt').innerHTML = `<svg width="1152" height="${B + 42}" viewBox="0 0 1152 ${B + 42}">${g}</svg>`;
+  })();
+
+  // ---------- Kod tabanı (satır sayısı) ----------
+  (function loc() {
+    const groups = [
+      ['Backend', BLUE, [['Depolar (repositories)', 766], ['Graf algoritmaları (graph)', 700], ['Servisler', 606], ['Domain (varlık, durum, olay)', 450], ['API (route, middleware, controller)', 431], ['Başlatma, yapılandırma, seed', 317], ['Altyapı (güvenlik, soket)', 158], ['Doğrulama kuralları', 137]]],
+      ['Frontend', ORANGE, [['Stil (CSS)', 880], ['Bileşenler', 762], ['Sayfalar', 381], ['API istemcisi', 274], ['Context + giriş', 149], ["Hook'lar", 119]]],
+      ['Test ve doküman', AQUA, [['Doküman (rapor, rehber, UML)', 2106], ['Testler', 792], ['SQL şeması', 111]]],
+    ];
+    const max = 2106, W = 330;
+    document.getElementById('locChart').innerHTML = groups.map(([gname, c, items]) =>
+      `<div style="font-size:12px; font-weight:700; color:${MUTED}; letter-spacing:.06em; text-transform:uppercase; margin:6px 0 3px;">${gname}</div>` +
+      items.map(([n, v]) => `<div style="display:grid; grid-template-columns: 250px 1fr; gap:10px; align-items:center; height:22px;">
+        <div style="font-size:13px; color:${INK}; text-align:right; white-space:nowrap;">${n}</div>
+        <div style="display:flex; align-items:center; gap:7px;"><div style="height:15px; width:${Math.max(v / max * W, 4)}px; background:${c}; border-radius:0 4px 4px 0;"></div><span style="font-size:12.5px; color:${INK}; font-weight:600;">${fmt(v)}</span></div></div>`).join('')
+    ).join('');
+  })();
+
+  // ---------- Test dağılımı ----------
+  (function tests() {
+    const rows = [
+      ['api.test.ts', 'Uçtan uca REST (Supertest)', 15, ORANGE], ['domain.test.ts', 'State, Observer, KeyedLock', 13, BLUE],
+      ['scheduling.test.ts', 'Kuyruk, 3 strateji, Factory', 10, BLUE], ['DependencyGraph.test.ts', 'Graf, Builder, döngü yolu', 9, BLUE],
+      ['analysis.test.ts', 'Paralel aşama, CPM', 7, BLUE], ['DependencyValidationChain.test.ts', '5 doğrulama kuralı', 7, BLUE],
+      ['realtime.test.ts', 'Gerçek Socket.IO sunucusu', 2, ORANGE],
+    ];
+    document.getElementById('testChart').innerHTML = rows.map(([f, d, v, c]) => `
+      <div style="display:grid; grid-template-columns: 250px 1fr; gap:12px; align-items:center; margin-bottom:9px;">
+        <div style="text-align:right; line-height:1.2;"><div style="font-family:'Cascadia Mono',Consolas,monospace; font-size:12.5px; color:${INK};">${f}</div><div style="font-size:12px; color:${MUTED};">${d}</div></div>
+        <div style="display:flex; align-items:center; gap:8px;"><div style="height:20px; width:${v / 15 * 300}px; background:${c}; border-radius:0 4px 4px 0;"></div><b style="font-size:14px; color:${INK};">${v}</b></div>
+      </div>`).join('');
+  })();
+
+  // ---------- Sayfa numaraları ----------
+  (function pages() {
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach((sl, i) => { const pn = sl.querySelector('.pn'); if (pn) pn.textContent = `${i + 1} / ${slides.length}`; });
+  })();
 </script>
 </body>
 </html>
