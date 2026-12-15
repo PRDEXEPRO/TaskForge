@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dependencyApi, projectApi, scheduleApi, taskApi } from '../api/endpoints';
-import { Activity, Dependency, Member, Project, ProjectRole, Schedule, StrategyType, Task } from '../api/types';
+import { Activity, Dependency, Member, Project, ProjectAccess, Schedule, StrategyType, Task } from '../api/types';
 
 export interface ProjectData {
   project: Project;
-  role: ProjectRole;
+  access: ProjectAccess;
   tasks: Task[];
   dependencies: Dependency[];
   members: Member[];
@@ -25,7 +25,7 @@ export function useProjectData(projectId: number, strategy: StrategyType) {
   const reload = useCallback(async () => {
     const current = ++requestId.current;
     try {
-      const [{ project, role }, tasks, dependencies, members, activities, schedule] = await Promise.all([
+      const [{ project, access }, tasks, dependencies, members, activities, schedule] = await Promise.all([
         projectApi.get(projectId),
         taskApi.list(projectId),
         dependencyApi.list(projectId),
@@ -35,7 +35,7 @@ export function useProjectData(projectId: number, strategy: StrategyType) {
       ]);
       // Yalnızca en son isteğin sonucu uygulanır (yarış durumuna karşı).
       if (current === requestId.current) {
-        setData({ project, role, tasks, dependencies, members, activities, schedule });
+        setData({ project, access, tasks, dependencies, members, activities, schedule });
         setError(null);
       }
     } catch (e) {

@@ -3,9 +3,9 @@ title Sıra Diyagramı — Bağımlılık ekleme (döngü kontrolü ve gerçek z
 autonumber
 skinparam responseMessageBelowArrow true
 
-actor "Proje Üyesi A" as A
+actor "Proje Çalışanı A" as A
 participant "React İstemcisi (A)" as UI
-participant "Express Ara Katmanları\n(authenticate, requireProjectAccess, validate)" as MW
+participant "Express Ara Katmanları\n(authenticate, requirePermission, validate)" as MW
 participant DependencyController as C
 participant DependencyService as S
 participant KeyedLock as L
@@ -20,7 +20,7 @@ participant "React İstemcisi (B)" as UIB
 
 A -> UI : "B görevi, A görevine bağımlı" seçer
 UI -> MW : POST /api/projects/7/dependencies\n{ taskId, dependsOnTaskId }
-MW -> MW : JWT doğrula, üyeliği denetle,\nZod ile gövdeyi doğrula
+MW -> MW : JWT doğrula, DEPENDENCY_MANAGE yetkisini\ndenetle (RBAC), Zod ile gövdeyi doğrula
 MW -> C : create(req, res)
 C -> S : add(actor, projectId, input)
 S -> L : runExclusive("project:7", work)

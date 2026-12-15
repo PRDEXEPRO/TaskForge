@@ -16,7 +16,7 @@ import {
   TaskChanges,
   User,
 } from '../../domain/entities';
-import { ProjectRole, TaskPriority, TaskStatus } from '../../domain/enums';
+import { ProjectRole, SystemRole, TaskPriority, TaskStatus } from '../../domain/enums';
 import { NotFoundError } from '../../domain/errors';
 import {
   IActivityLogRepository,
@@ -40,6 +40,7 @@ const toUser = (r: Row): User => ({
   name: r.name,
   email: r.email,
   passwordHash: r.password_hash,
+  systemRole: r.system_role as SystemRole,
   createdAt: new Date(r.created_at),
 });
 
@@ -115,13 +116,29 @@ export class MySqlUserRepository implements IUserRepository {
     return rows[0] ? toUser(rows[0]) : null;
   }
 
+  async list(): Promise<User[]> {
+    const rows = await this.db.query<Row>('SELECT * FROM users ORDER BY id');
+    return rows.map(toUser);
+  }
+
   async create(data: NewUser): Promise<User> {
-    const result = await this.db.execute('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)', [
-      data.name,
-      data.email.toLowerCase(),
-      data.passwordHash,
-    ]);
+    const result = await this.db.execute(
+      'INSERT INTO users (name, email, password_hash, system_role) VALUES (?, ?, ?, ?)',
+      [data.name, data.email.toLowerCase(), data.passwordHash, data.systemRole],
+    );
     return (await this.findById(result.insertId))!;
+  }
+
+  async updateSystemRole(id: number, role: SystemRole): Promise<User> {
+    await this.db.execute('UPDATE users SET system_role = ? WHERE id = ?', [role, id]);
+    const user = await this.findById(id);
+    if (!user) throw new NotFoundError('Kullanıcı bulunamadı.');
+    return user;
+  }
+
+  async countBySystemRole(role: SystemRole): Promise<number> {
+    const rows = await this.db.query<Row>('SELECT COUNT(*) AS n FROM users WHERE system_role = ?', [role]);
+    return Number(rows[0]?.n ?? 0);
   }
 }
 
@@ -134,21 +151,29 @@ export class MySqlProjectRepository implements IProjectRepository {
   }
 
   async findSummariesByMember(userId: number): Promise<ProjectSummary[]> {
+    return this.summaries(userId, true);
+  }
+
+  async findAllSummaries(viewerId: number): Promise<ProjectSummary[]> {
+    return this.summaries(viewerId, false);
+  }
+
+  /** Tek sorgu iki kullanım için: yalnızca üyesi olunan projeler ya da tümü (DRY). */
+  private async summaries(viewerId: number, onlyMember: boolean): Promise<ProjectSummary[]> {
     const rows = await this.db.query<Row>(
       `SELECT p.*, m.role,
               COUNT(t.id) AS task_count,
               COALESCE(SUM(t.status = 'DONE'), 0) AS done_count
-         FROM project_members m
-         JOIN projects p ON p.id = m.project_id
+         FROM projects p
+         ${onlyMember ? 'JOIN' : 'LEFT JOIN'} project_members m ON m.project_id = p.id AND m.user_id = ?
          LEFT JOIN tasks t ON t.project_id = p.id
-        WHERE m.user_id = ?
         GROUP BY p.id, m.role
         ORDER BY p.updated_at DESC`,
-      [userId],
+      [viewerId],
     );
     return rows.map((r) => ({
       ...toProject(r),
-      role: r.role as ProjectRole,
+      role: (r.role as ProjectRole | null) ?? null,
       taskCount: Number(r.task_count),
       doneCount: Number(r.done_count),
     }));
@@ -195,7 +220,7 @@ export class MySqlProjectMemberRepository implements IProjectMemberRepository {
          FROM project_members m
          JOIN users u ON u.id = m.user_id
         WHERE m.project_id = ?
-        ORDER BY m.role = 'OWNER' DESC, m.joined_at`,
+        ORDER BY FIELD(m.role, 'MANAGER', 'MEMBER', 'VIEWER'), m.joined_at`,
       [projectId],
     );
     return rows.map((r) => ({ ...toMember(r), name: r.name, email: r.email }));
@@ -208,6 +233,25 @@ export class MySqlProjectMemberRepository implements IProjectMemberRepository {
       role,
     ]);
     return (await this.find(projectId, userId))!;
+  }
+
+  async updateRole(projectId: number, userId: number, role: ProjectRole): Promise<ProjectMember> {
+    await this.db.execute('UPDATE project_members SET role = ? WHERE project_id = ? AND user_id = ?', [
+      role,
+      projectId,
+      userId,
+    ]);
+    const member = await this.find(projectId, userId);
+    if (!member) throw new NotFoundError('Kullanıcı bu projenin üyesi değil.');
+    return member;
+  }
+
+  async countByRole(projectId: number, role: ProjectRole): Promise<number> {
+    const rows = await this.db.query<Row>(
+      'SELECT COUNT(*) AS n FROM project_members WHERE project_id = ? AND role = ?',
+      [projectId, role],
+    );
+    return Number(rows[0]?.n ?? 0);
   }
 
   async remove(projectId: number, userId: number): Promise<void> {

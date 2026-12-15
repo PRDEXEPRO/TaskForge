@@ -17,10 +17,29 @@ export enum TaskPriority {
   CRITICAL = 'CRITICAL',
 }
 
-export enum ProjectRole {
-  OWNER = 'OWNER',
-  MEMBER = 'MEMBER',
+/** Sistem genelindeki rol: tüm projeler üzerinde yetkili yönetici ya da standart kullanıcı. */
+export enum SystemRole {
+  ADMIN = 'ADMIN',
+  USER = 'USER',
 }
+
+/** Bir kullanıcının belirli bir projedeki rolü. */
+export enum ProjectRole {
+  MANAGER = 'MANAGER',
+  MEMBER = 'MEMBER',
+  VIEWER = 'VIEWER',
+}
+
+export const SYSTEM_ROLE_LABEL: Readonly<Record<SystemRole, string>> = {
+  [SystemRole.ADMIN]: 'Sistem yöneticisi',
+  [SystemRole.USER]: 'Standart kullanıcı',
+};
+
+export const PROJECT_ROLE_LABEL: Readonly<Record<ProjectRole, string>> = {
+  [ProjectRole.MANAGER]: 'Proje yöneticisi',
+  [ProjectRole.MEMBER]: 'Proje çalışanı',
+  [ProjectRole.VIEWER]: 'Görüntüleyici',
+};
 
 /** Sıralama algoritmalarında önceliği sayısal olarak karşılaştırmak için ağırlıklar. */
 export const PRIORITY_WEIGHT: Readonly<Record<TaskPriority, number>> = {

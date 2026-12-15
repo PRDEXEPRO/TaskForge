@@ -2,10 +2,13 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { projectApi } from '../api/endpoints';
 import { ProjectSummary } from '../api/types';
-import { Card, EmptyState, ErrorMessage } from '../components/common';
+import { Card, EmptyState, ErrorMessage, RoleTag } from '../components/common';
+import { useAuth } from '../context/AuthContext';
 
 export function ProjectsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.systemRole === 'ADMIN';
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -35,8 +38,12 @@ export function ProjectsPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Projelerim</h1>
-          <p className="muted">Sahibi veya üyesi olduğunuz projeler.</p>
+          <h1>{isAdmin ? 'Tüm projeler' : 'Projelerim'}</h1>
+          <p className="muted">
+            {isAdmin
+              ? 'Sistem yöneticisi olarak sistemdeki tüm projeleri görüyorsunuz.'
+              : 'Yöneticisi, çalışanı veya görüntüleyicisi olduğunuz projeler.'}
+          </p>
         </div>
       </div>
 
@@ -50,9 +57,7 @@ export function ProjectsPage() {
               <Link key={p.id} to={`/projects/${p.id}`} className="project-card">
                 <div className="project-card-head">
                   <h3>{p.name}</h3>
-                  <span className={`tag ${p.role === 'OWNER' ? 'critical' : ''}`}>
-                    {p.role === 'OWNER' ? 'Sahip' : 'Üye'}
-                  </span>
+                  <RoleTag role={p.role} />
                 </div>
                 <p className="muted small">{p.description || 'Açıklama yok'}</p>
                 <div className="progress" aria-label={`%${percent} tamamlandı`}>

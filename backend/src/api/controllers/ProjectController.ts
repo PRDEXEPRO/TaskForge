@@ -19,7 +19,8 @@ export class ProjectController {
 
   get = async (req: Request, res: Response) => {
     const project = await this.projects.getById(parseId(req.params.projectId));
-    res.json({ project, role: contextOf(res).membership?.role });
+    // İstemci, düğmeleri bu yetki listesine göre gösterir/gizler.
+    res.json({ project, access: contextOf(res).access });
   };
 
   update = async (req: Request, res: Response) => {
@@ -37,8 +38,19 @@ export class ProjectController {
   };
 
   addMember = async (req: Request, res: Response) => {
-    const member = await this.projects.addMember(actorOf(res), parseId(req.params.projectId), req.body.email);
+    const { email, role } = req.body;
+    const member = await this.projects.addMember(actorOf(res), parseId(req.params.projectId), email, role);
     res.status(201).json({ member });
+  };
+
+  changeMemberRole = async (req: Request, res: Response) => {
+    const member = await this.projects.changeMemberRole(
+      actorOf(res),
+      parseId(req.params.projectId),
+      parseId(req.params.userId, 'Kullanıcı kimliği'),
+      req.body.role,
+    );
+    res.json({ member });
   };
 
   removeMember = async (req: Request, res: Response) => {

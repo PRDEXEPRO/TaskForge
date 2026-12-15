@@ -7,8 +7,9 @@
 | **Proje adı** | Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi (TaskForge) |
 | **Teknolojiler** | React 18 + TypeScript (Vite), Node.js + Express + TypeScript, MySQL 8, Socket.IO 4 |
 | **Mimari** | Katmanlı (N-Tier) mimari + İstemci-Sunucu + Olay güdümlü gerçek zamanlı iletişim |
-| **Tasarım desenleri** | Strategy, Template Method, Factory, Abstract Factory, Repository, Singleton, Builder, Chain of Responsibility, State, Observer, Facade, Dependency Injection (+ istemcide Provider, Adapter, Custom Hook, Container/Presentational) |
-| **Test** | 63 otomatik test (birim + entegrasyon + gerçek zamanlı) — Vitest, Supertest, socket.io-client |
+| **Tasarım desenleri** | Strategy (sıralama + erişim), Template Method, Factory, Abstract Factory, Repository, Singleton, Builder, Chain of Responsibility, State, Observer, Facade, Dependency Injection (+ istemcide Provider, Adapter, Custom Hook, Container/Presentational) |
+| **Yetkilendirme** | Rol tabanlı erişim denetimi (RBAC): Sistem yöneticisi, Proje yöneticisi, Proje çalışanı, Görüntüleyici |
+| **Test** | 81 otomatik test (birim + entegrasyon + gerçek zamanlı) — Vitest, Supertest, socket.io-client |
 
 ---
 
@@ -67,9 +68,13 @@ Kullanıcıların projeler ve görevler oluşturabildiği, görevler arasındaki
 | Aktör | Açıklama |
 |---|---|
 | **Ziyaretçi** | Hesabı olmayan veya giriş yapmamış kişi. Kayıt olabilir, giriş yapabilir. |
-| **Kayıtlı Kullanıcı** | Giriş yapmış kişi. Kendi projelerini listeler, yeni proje oluşturur. |
-| **Proje Üyesi** | Bir projeye eklenmiş kullanıcı. Görev ve bağımlılıkları yönetir, planı görür. |
-| **Proje Sahibi** | Projeyi oluşturan üye. Ek olarak projeyi düzenler/siler, üye ekler/çıkarır. |
+| **Kayıtlı Kullanıcı** | Giriş yapmış kişi. Kendi projelerini listeler, yeni proje oluşturur (oluşturduğu projenin yöneticisi olur). |
+| **Görüntüleyici** (`VIEWER`) | Projeye salt okunur eklenmiş kullanıcı (ör. müşteri, paydaş). Planı, görevleri, grafı ve etkinliği görür; hiçbir şeyi değiştiremez. |
+| **Proje Çalışanı** (`MEMBER`) | Projede çalışan ekip üyesi. Görüntüleyicinin yapabildiklerine ek olarak görev ekler/düzenler, durumunu değiştirir, bağımlılık yönetir. |
+| **Proje Yöneticisi** (`MANAGER`) | Projeden sorumlu kişi. Çalışanın yapabildiklerine ek olarak görev siler, ekibi ve rolleri yönetir, projeyi düzenler/siler. |
+| **Sistem Yöneticisi** (`ADMIN`) | Uygulamanın yöneticisi. Üyesi olmasa da tüm projelerde proje yöneticisi yetkisine sahiptir; ayrıca kullanıcıların sistem rolünü yönetir. |
+
+Aktörler bir **genelleştirme hiyerarşisi** oluşturur (Görüntüleyici ⊂ Çalışan ⊂ Proje Yöneticisi ⊂ Sistem Yöneticisi): her rol bir alttakinin tüm yetkilerini devralır. Proje rolleri projeye özeldir — aynı kişi bir projede yönetici, diğerinde görüntüleyici olabilir.
 
 ### 1.5 Fonksiyonel gereksinimler
 
@@ -77,14 +82,14 @@ Kullanıcıların projeler ve görevler oluşturabildiği, görevler arasındaki
 |---|---|---|
 | FR-01 | Kullanıcı ad, e-posta ve parola ile kayıt olabilmeli; e-posta tekil olmalı. | `AuthService.register` |
 | FR-02 | Kullanıcı e-posta/parola ile giriş yapıp oturum belirteci (JWT) almalı. | `AuthService.login`, `JwtTokenService` |
-| FR-03 | Kullanıcı proje oluşturabilmeli; oluşturan kişi projenin sahibi olmalı. | `ProjectService.create` |
-| FR-04 | Kullanıcı üyesi olduğu projeleri ilerleme bilgisiyle listeleyebilmeli. | `IProjectRepository.findSummariesByMember` |
-| FR-05 | Proje sahibi e-posta ile üye ekleyip çıkarabilmeli; sahip çıkarılamamalı. | `ProjectService.addMember/removeMember` |
-| FR-06 | Üyeler görev oluşturabilmeli, düzenleyebilmeli, silebilmeli (başlık, açıklama, öncelik, süre). | `TaskService` |
+| FR-03 | Kullanıcı proje oluşturabilmeli; oluşturan kişi projenin yöneticisi olmalı. | `ProjectService.create` |
+| FR-04 | Kullanıcı üyesi olduğu projeleri rolü ve ilerleme bilgisiyle listeleyebilmeli; sistem yöneticisi tüm projeleri görmeli. | `ProjectService.listForUser` |
+| FR-05 | Proje yöneticisi e-posta ile rolüyle birlikte üye ekleyip çıkarabilmeli, üyenin rolünü değiştirebilmeli; projenin son yöneticisi çıkarılamamalı/düşürülememeli. | `ProjectService.addMember/changeMemberRole/removeMember` |
+| FR-06 | Proje çalışanları görev oluşturabilmeli ve düzenleyebilmeli (başlık, açıklama, öncelik, süre); görev silme proje yöneticisine ait olmalı. | `TaskService` |
 | FR-07 | Görev durumu `TODO → IN_PROGRESS → DONE` yaşam döngüsünü izlemeli; geçersiz geçişler reddedilmeli. | `TaskStateMachine` (State) |
 | FR-08 | Ön koşulları tamamlanmamış bir görev başlatılamamalı; engelleyen görevler bildirilmeli. | `TodoState.start` |
 | FR-09 | Ardılı başlamış bir görev yeniden açılamamalı. | `DoneState.reopen` |
-| FR-10 | Üyeler iki görev arasında bağımlılık tanımlayıp kaldırabilmeli. | `DependencyService` |
+| FR-10 | Proje çalışanları iki görev arasında bağımlılık tanımlayıp kaldırabilmeli. | `DependencyService` |
 | FR-11 | Kendine bağımlılık, başka projeden görev, tekrarlanan bağımlılık reddedilmeli. | `DependencyValidationChain` |
 | FR-12 | **Döngü oluşturacak bağımlılık reddedilmeli ve döngü yolu kullanıcıya gösterilmeli.** | `CycleRule`, `CycleDetectedError` |
 | FR-13 | **Sistem bağımlılıklara uyan yürütme sırasını otomatik üretmeli; strateji seçilebilmeli.** | `ISchedulingStrategy`, `SchedulingStrategyFactory` |
@@ -94,17 +99,22 @@ Kullanıcıların projeler ve görevler oluşturabildiği, görevler arasındaki
 | FR-17 | Bir üyenin yaptığı değişiklik aynı projeyi açık tutan diğer üyelere **anında** yansımalı. | `SocketGateway` (Observer) |
 | FR-18 | Projedeki tüm değişiklikler etkinlik akışında listelenmeli. | `ActivityService` (Observer) |
 | FR-19 | Bağımlılık grafı görsel olarak, paralel aşamalar sütun olacak şekilde çizilmeli. | `DependencyGraphView` |
+| FR-20 | **Sistem dört rolü desteklemeli: Sistem yöneticisi, Proje yöneticisi, Proje çalışanı, Görüntüleyici; her işlem rolün yetkisine göre izinlenmeli veya 403 ile reddedilmeli.** | `ProjectAccessPolicy`, `ROLE_PERMISSIONS` (RBAC) |
+| FR-21 | Görüntüleyici projeyi tümüyle görebilmeli ancak hiçbir değişiklik yapamamalı; arayüz değiştirici kontrolleri gizlemeli. | `Permission.PROJECT_VIEW`, `ProjectPage` |
+| FR-22 | Sistem yöneticisi kullanıcı listesini görüp sistem rolünü değiştirebilmeli; kendini ve sistemdeki son yöneticiyi düşürememeli. | `UserAdminService`, `AdminPage` |
+| FR-23 | Rol değişikliği oturum yenilenmeden bir sonraki istekte geçerli olmalı. | `ProjectAccessPolicy` (rol her istekte depodan okunur) |
+| FR-24 | Her rol için örnek hesap bulunmalı; giriş ekranından tek tıkla seçilebilmeli. | `DemoDataSeeder`, `AuthPage` |
 
 ### 1.6 Fonksiyonel olmayan gereksinimler
 
 | Kod | Kategori | Gereksinim ve çözüm |
 |---|---|---|
-| NFR-01 | Güvenlik | Parolalar bcrypt ile özetlenir; API JWT ile korunur; her proje uç noktasında üyelik denetlenir; SQL sorguları parametrelidir; Socket.IO odalarına yalnızca üyeler katılabilir. |
+| NFR-01 | Güvenlik | Parolalar bcrypt ile özetlenir; API JWT ile korunur; her proje uç noktasında rol tabanlı yetki (RBAC) denetlenir; kayıt ile yönetici olunamaz; SQL sorguları parametrelidir; Socket.IO odalarına yalnızca `PROJECT_VIEW` yetkisi olanlar katılabilir. |
 | NFR-02 | Performans | Graf algoritmaları O(V+E) veya O((V+E) log V); 20 000 düğümlü zincir testte yığın taşması olmadan işlenir (özyinelemesiz DFS). |
 | NFR-03 | Tutarlılık | Aynı projedeki bağımlılık ekleme ve durum değişiklikleri `KeyedLock` ile sıraya alınır (yarış durumuna karşı); DB'de benzersizlik ve yabancı anahtar kısıtları vardır. |
 | NFR-04 | Kullanılabilirlik | Türkçe arayüz, anlaşılır hata mesajları (ör. döngü yolu), "hazır" ve "kritik yol" etiketleri, devre dışı düğmelerde açıklayıcı ipucu. |
 | NFR-05 | Sürdürülebilirlik | Katmanlı mimari, arayüzlere bağımlılık, tek sorumluluklu sınıflar, %100 TypeScript `strict` mod. |
-| NFR-06 | Test edilebilirlik | Bileşim kökü sayesinde tüm uygulama MySQL'siz (bellek içi depolarla) ayağa kalkar; 63 otomatik test. |
+| NFR-06 | Test edilebilirlik | Bileşim kökü sayesinde tüm uygulama MySQL'siz (bellek içi depolarla) ayağa kalkar; 81 otomatik test. |
 | NFR-07 | Taşınabilirlik | MySQL Docker Compose ile tek komutla kurulur; `DB_DRIVER=memory` ile veritabanısız demo modu. |
 | NFR-08 | Gerçek zamanlılık | Değişiklikler WebSocket üzerinden yalnızca ilgili projenin odasına < 1 sn içinde iletilir. |
 
@@ -129,7 +139,7 @@ Sistem üç mimari stilin birleşimidir:
 ```mermaid
 flowchart TB
     subgraph Client["İstemci — React + Vite"]
-        Pages["Sayfalar<br/>(AuthPage, ProjectsPage, ProjectPage)"]
+        Pages["Sayfalar<br/>(AuthPage, ProjectsPage, ProjectPage, AdminPage)"]
         Comps["Sunum bileşenleri<br/>(TaskTable, DependencyGraphView, SchedulePanel…)"]
         Hooks["Hook'lar<br/>(useProjectData, useProjectRealtime)"]
         Http["HttpClient + endpoints (Adapter)"]
@@ -140,15 +150,16 @@ flowchart TB
     subgraph Server["Sunucu — Node.js + Express + Socket.IO"]
         direction TB
         subgraph API["Sunum katmanı"]
-            MW["Ara katmanlar<br/>authenticate · requireProjectAccess · validate · errorHandler"]
+            MW["Ara katmanlar<br/>authenticate · requirePermission · requireSystemRole · validate · errorHandler"]
             CTRL["Controller'lar"]
             GW["SocketGateway"]
         end
         subgraph APP["Uygulama katmanı"]
-            SVC["AuthService · ProjectService · TaskService<br/>DependencyService · ScheduleService «Facade» · ActivityService"]
+            SVC["AuthService · ProjectService · UserAdminService · TaskService<br/>DependencyService · ScheduleService «Facade» · ActivityService"]
+            ACL["ProjectAccessPolicy<br/>Admin / Membership AccessStrategy «Strategy»"]
         end
         subgraph DOMAIN["Alan katmanı"]
-            DOM["Varlıklar · TaskStateMachine «State»<br/>DependencyGraph · CycleDetector · CPM<br/>Stratejiler «Strategy» · Doğrulama zinciri «CoR»<br/>InMemoryEventBus «Observer»"]
+            DOM["Varlıklar · RBAC yetki matrisi · AccessGrant<br/>TaskStateMachine «State» · DependencyGraph · CycleDetector · CPM<br/>Stratejiler «Strategy» · Doğrulama zinciri «CoR»<br/>InMemoryEventBus «Observer»"]
         end
         subgraph INFRA["Altyapı katmanı"]
             REPO["Repository arayüzleri + RepositoryFactory «Abstract Factory»"]
@@ -157,6 +168,8 @@ flowchart TB
         end
         DI["container.ts — Composition Root (DI)"]
         MW --> CTRL --> SVC --> DOM
+        MW -->|yetki| ACL --> DOM
+        GW -->|oda yetkisi| ACL
         SVC --> REPO
         MYSQL -.->|uygular| REPO
         MEM -.->|uygular| REPO
@@ -173,7 +186,7 @@ flowchart TB
 
 | Katman | Klasör | Sorumluluk | Bilmediği şeyler |
 |---|---|---|---|
-| **Sunum (API)** | `backend/src/api` | HTTP'yi çözümlemek, kimlik/yetki/doğrulama, hata→JSON dönüşümü | İş kuralları, SQL |
+| **Sunum (API)** | `backend/src/api` | HTTP'yi çözümlemek, kimlik/yetki/doğrulama, hata→JSON dönüşümü | İş kuralları, SQL, rol adları (yalnızca yetki adı bilir) |
 | **Uygulama** | `backend/src/services` | Kullanım senaryolarını yürütmek, alan nesnelerini koordine etmek, olay yayınlamak | HTTP, Express, MySQL, Socket.IO |
 | **Alan** | `backend/src/domain`, `graph`, `validation` | İş kuralları, durum makinesi, graf algoritmaları, doğrulama kuralları | Veritabanı, ağ, çerçeveler (saf TypeScript) |
 | **Altyapı** | `backend/src/repositories`, `infrastructure` | Kalıcılık (MySQL/bellek), bcrypt, JWT, Socket.IO | İş kuralları |
@@ -192,7 +205,7 @@ flowchart TB
 ### 2.4 Gerçek zamanlı akış
 
 1. İstemci bağlanırken JWT'yi Socket.IO el sıkışmasında gönderir; `SocketGateway` belirteci doğrular.
-2. Proje sayfası açıldığında `project:join` olayı gönderilir; `ProjectAccessPolicy.assertMember` ile üyelik denetlenir ve soket `project:{id}` odasına alınır.
+2. Proje sayfası açıldığında `project:join` olayı gönderilir; `ProjectAccessPolicy.authorize(..., PROJECT_VIEW)` ile yetki denetlenir (görüntüleyici dahil her proje rolü; sistem yöneticisi her proje) ve soket `project:{id}` odasına alınır.
 3. Herhangi bir servis değişiklik yaptığında `IEventPublisher.publish(event)` çağırır.
 4. `InMemoryEventBus` olayı tüm gözlemcilere iletir: `SocketGateway` olayı yalnızca ilgili odaya yayar, `ActivityService` olayı veritabanına yazar.
 5. Diğer istemciler bildirim gösterir ve verileri (plan dahil) yeniden yükler. Analiz her zaman sunucuda yapıldığından istemciler arasında tutarsızlık oluşmaz.
@@ -204,8 +217,10 @@ TaskForge/
 ├── backend/
 │   ├── src/
 │   │   ├── api/                 # Sunum katmanı: routes, middleware, schemas (Zod), controllers
-│   │   ├── services/            # Uygulama katmanı: Auth, Project, Task, Dependency, Schedule, Activity
+│   │   ├── services/            # Uygulama katmanı: Auth, Project, UserAdmin, Task, Dependency, Schedule, Activity
+│   │   │   └── access/          # Strategy: Admin/Membership erişim stratejileri
 │   │   ├── domain/              # Varlıklar, enum'lar, hata hiyerarşisi, olaylar, task-state (State)
+│   │   │   └── access/          # RBAC: Permission, ROLE_PERMISSIONS, AccessGrant
 │   │   ├── graph/               # DependencyGraph, Builder, CycleDetector, CPM, paralel gruplar
 │   │   │   └── scheduling/      # Strategy + Template Method + Factory
 │   │   ├── validation/          # Chain of Responsibility: bağımlılık kuralları
@@ -215,14 +230,14 @@ TaskForge/
 │   │   ├── config/env.ts        # Ortam değişkenlerinin doğrulanması
 │   │   ├── container.ts         # Composition Root (DI)
 │   │   ├── app.ts / server.ts   # Express uygulaması / HTTP + Socket.IO sunucusu
-│   └── tests/                   # 63 test: graph, validation, domain, api
+│   └── tests/                   # 81 test: graph, validation, domain (RBAC dahil), api (roller dahil)
 ├── frontend/src/
 │   ├── api/                     # HttpClient (Adapter), endpoints, tipler
 │   ├── context/                 # AuthContext (Provider)
 │   ├── hooks/                   # useProjectData, useProjectRealtime, useToasts
-│   ├── pages/                   # AuthPage, ProjectsPage, ProjectPage (container bileşenler)
+│   ├── pages/                   # AuthPage (örnek rol hesapları), ProjectsPage, ProjectPage, AdminPage
 │   └── components/              # Sunum bileşenleri (TaskTable, DependencyGraphView, …)
-├── database/schema.sql          # MySQL şeması
+├── database/schema.sql          # MySQL şeması (+ migrations/002_roles.sql)
 ├── docs/                        # Rapor, sunum rehberi, PlantUML diyagramları
 └── docker-compose.yml           # MySQL 8
 ```
@@ -252,6 +267,10 @@ Desenler "kullanmış olmak için" değil, **bu probleme özgü bir değişim no
 | 13 | Provider / Context | İstemci | Oturum durumunun uygulama genelinde paylaşımı | `frontend/src/context/AuthContext.tsx` |
 | 14 | Adapter | Yapısal (istemci) | `fetch` ayrıntılarını ve hata biçimini bileşenlerden gizlemek | `frontend/src/api/httpClient.ts` |
 | 15 | Custom Hook + Container/Presentational | İstemci | Veri/yan etki yönetimini görünümden ayırmak | `hooks/*`, `pages/*`, `components/*` |
+| 16 | **Strategy (erişim çözümleme)** | Davranışsal | Kullanıcının projeye erişimi sistem rolüne göre farklı algoritmayla belirlenir | `services/access/ProjectAccessStrategy.ts` |
+| 17 | **RBAC yetki matrisi + Value Object** | Mimari / güvenlik | "Hangi rol ne yapabilir?" kuralının tek yerde, veri olarak tutulması | `domain/access/permissions.ts` |
+
+> **Not — Strategy iki kez kullanılır:** sıralamada (3 strateji, 3.1) ve erişim çözümlemede (2 strateji, 3.14). İkisi de aynı değişim noktası türünü çözer: *aynı soruya bağlama göre farklı algoritma.*
 
 ### 3.1 Strategy — Akıllı iş sıralaması
 
@@ -509,6 +528,39 @@ classDiagram
 | **Adapter** | `HttpClient` | `fetch`, JWT başlığı, 401 yönetimi ve sunucu hata biçimi → `ApiError` dönüşümü tek yerde. Bileşenler URL veya HTTP ayrıntısı bilmez (`endpoints.ts`). |
 | **Custom Hook** | `useProjectData`, `useProjectRealtime`, `useToasts` | Yan etkiler (veri çekme, soket yaşam döngüsü) görünümden ayrılır; yarış durumuna karşı yalnızca en son isteğin sonucu uygulanır. |
 | **Container / Presentational** | `ProjectPage` (container) → `TaskTable`, `SchedulePanel`, `DependencyGraphView`, `DependencyPanel`, `TeamPanel` (sunum) | Sunum bileşenleri yalnızca prop alır, test ve yeniden kullanım kolaylaşır. |
+| **Yetki güdümlü arayüz** | `can(access, 'TASK_DELETE')` (`labels.ts`) | Bileşenler rol adı değil yetki sorar; sunucudaki RBAC ile aynı dil. Görüntüleyici için form ve düğmeler hiç çizilmez, salt okunur uyarısı gösterilir. |
+
+### 3.14 Strategy + RBAC — Rol tabanlı yetkilendirme
+
+**Problem.** Dört rol vardır ve iki farklı eksende çalışırlar: *sistem rolü* (ADMIN / USER — kullanıcıya bağlı) ve *proje rolü* (MANAGER / MEMBER / VIEWER — kullanıcı-proje ikilisine bağlı). Naif çözüm her rotada `if (role === 'OWNER' || user.isAdmin ...)` yazmaktır: kural 20+ yere dağılır, yeni rol eklemek her rotayı değiştirmeyi gerektirir (OCP ihlali), kurallar zamanla birbirinden ayrışır (DRY ihlali).
+
+**Çözüm — üç parça:**
+
+1. **Yetki matrisi (RBAC, veri güdümlü).** `Permission` enum'u 9 ince taneli yetki tanımlar (`TASK_CREATE`, `MEMBER_MANAGE` ...). `ROLE_PERMISSIONS: Record<ProjectRole, Set<Permission>>` rol → yetki eşlemesini **tek tabloda** tutar. Roller hiyerarşiktir: `VIEWER ⊂ MEMBER ⊂ MANAGER`.
+2. **Strategy — erişim çözümleme.** `ProjectAccessStrategy.resolve(projectId, userId): AccessGrant | null` arayüzünün iki uygulaması vardır: `MembershipAccessStrategy` (üyelik rolü kadar yetki; üye değilse `null`) ve `AdminAccessStrategy` (üye olmasa da tüm yetkiler). `ProjectAccessPolicy`, kullanıcının **güncel** sistem rolünü depodan okuyup `Record<SystemRole, Strategy>` kaydından ilgili stratejiyi seçer. Kayıt bileşim kökünde (`container.ts`) kurulur.
+3. **Value Object — `AccessGrant`.** Değişmez erişim nesnesi: `can(p)`, `require(p)` (yoksa rolü ve işlemi söyleyen 403) ve istemciye giden `toJSON()` (`{ role, viaAdmin, permissions }`).
+
+```ts
+// routes.ts — rotalar rol bilmez, yalnızca gereken yetkiyi bildirir
+const can = (p: Permission) => requirePermission(c.access, p);
+project.delete('/tasks/:taskId', can(Permission.TASK_DELETE), h(tasks.remove));
+project.post('/dependencies', can(Permission.DEPENDENCY_MANAGE), validate(schema), h(deps.create));
+api.get('/admin/users', requireAuth, requireSystemRole(c.access, SystemRole.ADMIN), h(admin.listUsers));
+```
+
+**Neden bu tasarım?**
+- **OCP:** Yeni bir rol (ör. "Denetçi") eklemek = matrise bir satır; yeni bir sistem rolü = yeni bir strateji sınıfı. Rotalar, servisler ve arayüz değişmez.
+- **SRP / High Cohesion:** "Kim ne yapabilir?" bilgisi `domain/access` içinde; iş kuralları (son yönetici korunur) servislerde; HTTP ayrıntısı ara katmanda.
+- **DRY:** HTTP ara katmanı, Socket.IO oda katılımı ve istemci aynı yetki adlarını kullanır.
+- **Güvenlik:** Sistem rolü JWT'ye gömülmez, her istekte depodan okunur; yetkisi alınan yönetici belirtecin süresini beklemeden yetkisini kaybeder. Kayıt şeması `systemRole` alanını kabul etmez (Zod fazla alanları atar) — kayıt yoluyla yönetici olunamaz.
+- **Neden Chain of Responsibility değil?** Erişim kararı sıralı kurallar değil, *bağlama göre tek bir algoritma seçimi*dir; Strategy bu niyeti daha açık ifade eder.
+
+| Kural | Nerede | Hata |
+|---|---|---|
+| Rolün yetkisi yoksa | `AccessGrant.require` | 403 — "Görüntüleyici rolü görev ekleme yetkisine sahip değil." |
+| Projenin tek yöneticisi düşürülemez / çıkarılamaz | `ProjectService.assertNotLastManager` | 400 |
+| Yönetici kendi yetkisini kaldıramaz; son yönetici korunur | `UserAdminService.changeSystemRole` | 400 |
+| Yönetim uç noktaları yalnızca ADMIN | `requireSystemRole` | 403 |
 
 ---
 
@@ -593,6 +645,7 @@ classDiagram
         +name: string
         +email: string
         +passwordHash: string
+        +systemRole: SystemRole
         +createdAt: Date
     }
     class Project {
@@ -647,13 +700,20 @@ classDiagram
     }
     class ProjectRole {
         <<enumeration>>
-        OWNER
+        MANAGER
         MEMBER
+        VIEWER
+    }
+    class SystemRole {
+        <<enumeration>>
+        ADMIN
+        USER
     }
 
     User "1" -- "0..*" ProjectMember : üyelik
     Project "1" *-- "1..*" ProjectMember : üyeler
-    User "1" -- "0..*" Project : sahibi
+    User "1" -- "0..*" Project : oluşturur
+    User --> SystemRole
     Project "1" *-- "0..*" Task : görevler
     Project "1" *-- "0..*" ActivityLog : günlük
     Task "1" -- "0..*" Dependency : bağımlı görev
@@ -686,8 +746,22 @@ classDiagram
         +analyze(projectId, strategy) ScheduleAnalysis
     }
     class ProjectAccessPolicy {
-        +assertMember(projectId, userId) ProjectMember
-        +assertOwner(projectId, userId) ProjectMember
+        +resolve(projectId, userId) AccessGrant
+        +authorize(projectId, userId, permission) AccessGrant
+        +assertSystemRole(userId, role) User
+    }
+    class ProjectAccessStrategy {
+        <<interface>>
+        +resolve(projectId, userId) AccessGrant?
+    }
+    class AdminAccessStrategy
+    class MembershipAccessStrategy
+    class AccessGrant {
+        <<value object>>
+        +role: ProjectRole?
+        +viaAdmin: boolean
+        +can(permission) boolean
+        +require(permission) void
     }
     class KeyedLock {
         +runExclusive(key, work) T
@@ -726,6 +800,10 @@ classDiagram
     ScheduleService --> ParallelGroupAnalyzer
     ScheduleService --> CriticalPathAnalyzer
     ScheduleService ..> DependencyGraphBuilder
+    ProjectAccessPolicy o-- ProjectAccessStrategy : sistem rolüne göre
+    ProjectAccessStrategy <|.. AdminAccessStrategy
+    ProjectAccessStrategy <|.. MembershipAccessStrategy
+    ProjectAccessPolicy ..> AccessGrant : üretir
 ```
 
 ### 5.3 Gösterim açıklaması
@@ -738,9 +816,9 @@ classDiagram
 | `<|..` | **Arayüz gerçekleştirme** | `ITaskRepository <|.. MySqlTaskRepository` |
 | `-->` | **Yönlü ilişki (alan olarak tutma)** | `TaskService --> ITaskRepository` (yapıcı enjeksiyonu) |
 | `..>` | **Bağımlılık (geçici kullanım / oluşturma)** | `DependencyService ..> DependencyGraphBuilder` |
-| `"1" -- "0..*"` | **Çokluk** | Bir proje 0 veya daha çok görev içerir; bir proje en az 1 üyeye (sahip) sahiptir: `1..*` |
+| `"1" -- "0..*"` | **Çokluk** | Bir proje 0 veya daha çok görev içerir; bir projenin en az 1 üyesi (yönetici) vardır: `1..*` |
 
-**Çokluk kararları:** `Project "1" *-- "1..*" ProjectMember` — proje oluşturulurken sahip otomatik olarak üye eklendiği ve sahip çıkarılamadığı için en az bir üye vardır. `Task "1" -- "0..*" Dependency` iki ayrı ilişkidir: görev hem *bağımlı* (task_id) hem *ön koşul* (depends_on_task_id) rolünde olabilir; bu, görevler arasında *çoka-çok, yönlü, kendine dönük* bir ilişkinin ara sınıfla modellenmesidir.
+**Çokluk kararları:** `Project "1" *-- "1..*" ProjectMember` — proje oluşturulurken oluşturan kişi otomatik olarak *proje yöneticisi* eklendiği ve son yönetici çıkarılamadığı/düşürülemediği için her projede en az bir yönetici vardır. `Task "1" -- "0..*" Dependency` iki ayrı ilişkidir: görev hem *bağımlı* (task_id) hem *ön koşul* (depends_on_task_id) rolünde olabilir; bu, görevler arasında *çoka-çok, yönlü, kendine dönük* bir ilişkinin ara sınıfla modellenmesidir.
 
 ---
 
@@ -752,25 +830,20 @@ Kaynak: [`docs/diagrams/use-case-diagram.puml`](diagrams/use-case-diagram.puml)
 flowchart LR
     Guest(["👤 Ziyaretçi"])
     User(["👤 Kayıtlı Kullanıcı"])
-    Member(["👤 Proje Üyesi"])
-    Owner(["👤 Proje Sahibi"])
-    Owner -.->|genelleştirme| Member
-    Member -.->|genelleştirme| User
+    Viewer(["👤 Görüntüleyici<br/>VIEWER"])
+    Member(["👤 Proje Çalışanı<br/>MEMBER"])
+    Manager(["👤 Proje Yöneticisi<br/>MANAGER"])
+    Admin(["👤 Sistem Yöneticisi<br/>ADMIN"])
+    Admin -.->|genelleştirme| Manager
+    Manager -.->|genelleştirme| Member
+    Member -.->|genelleştirme| Viewer
+    Viewer -.->|genelleştirme| User
 
     subgraph SYS["TaskForge — Sistem sınırı"]
         UC01(["UC01 Kayıt ol"])
         UC02(["UC02 Giriş yap"])
         UC03(["UC03 Projeleri listele"])
         UC04(["UC04 Proje oluştur"])
-        UC05(["UC05 Projeyi düzenle / sil"])
-        UC06(["UC06 Üye ekle / çıkar"])
-        UC07(["UC07 Görev oluştur / düzenle / sil"])
-        UC08(["UC08 Görev durumunu değiştir"])
-        PRE(["Ön koşulları denetle"])
-        UC09(["UC09 Bağımlılık tanımla"])
-        UC10(["UC10 Bağımlılık kaldır"])
-        VAL(["Bağımlılık kurallarını doğrula"])
-        CYC(["Döngüsel bağımlılığı tespit et"])
         UC11(["UC11 Akıllı iş sıralamasını görüntüle"])
         STR(["Sıralama stratejisi seç"])
         UC12(["UC12 Paralel görevleri görüntüle"])
@@ -778,28 +851,45 @@ flowchart LR
         UC14(["UC14 Bağımlılık grafını görüntüle"])
         UC15(["UC15 Etkinlik akışını görüntüle"])
         UC16(["UC16 Gerçek zamanlı güncelleme al"])
+        UC07(["UC07 Görev oluştur / düzenle"])
+        UC08(["UC08 Görev durumunu değiştir"])
+        UC09(["UC09 Bağımlılık tanımla"])
+        UC10(["UC10 Bağımlılık kaldır"])
+        UC05(["UC05 Projeyi düzenle / sil"])
+        UC06(["UC06 Ekibi ve rolleri yönet"])
+        UC17(["UC17 Görev sil"])
+        UC18(["UC18 Tüm projeleri yönet"])
+        UC19(["UC19 Sistem rollerini yönet"])
+        AUTH(["Yetkiyi denetle (RBAC)"])
+        LAST(["Son yönetici korumasını uygula"])
+        PRE(["Ön koşulları denetle"])
+        VAL(["Bağımlılık kurallarını doğrula"])
+        CYC(["Döngüsel bağımlılığı tespit et"])
         PUB(["Değişikliği yayınla"])
     end
 
     Guest --- UC01 & UC02
     User --- UC03 & UC04
-    Member --- UC07 & UC08 & UC09 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16
-    Owner --- UC05 & UC06
+    Viewer --- UC11 & UC12 & UC13 & UC14 & UC15 & UC16
+    Member --- UC07 & UC08 & UC09 & UC10
+    Manager --- UC05 & UC06 & UC17
+    Admin --- UC18 & UC19
 
+    UC05 & UC06 & UC07 & UC08 & UC09 & UC10 & UC17 -.->|«include»| AUTH
+    UC06 & UC19 -.->|«include»| LAST
     UC08 -.->|«include»| PRE
     UC09 -.->|«include»| VAL
     VAL -.->|«include»| CYC
-    UC11 -.->|«include»| CYC
-    UC12 -.->|«include»| CYC
-    UC13 -.->|«include»| CYC
+    UC11 & UC12 & UC13 -.->|«include»| CYC
     STR -.->|«extend»| UC11
-    UC07 & UC08 & UC09 & UC10 & UC06 -.->|«include»| PUB
+    UC06 & UC07 & UC08 & UC09 & UC10 & UC17 -.->|«include»| PUB
     PUB -.->|tetikler| UC16
 ```
 
 ### 6.1 İlişkilerin açıklaması
 
-- **Aktör genelleştirmesi:** *Proje Sahibi* bir *Proje Üyesi*dir, *Proje Üyesi* bir *Kayıtlı Kullanıcı*dır; alt aktör üst aktörün tüm senaryolarını devralır.
+- **Aktör genelleştirmesi (rol hiyerarşisi):** *Sistem Yöneticisi* bir *Proje Yöneticisi*dir (her projede), *Proje Yöneticisi* bir *Proje Çalışanı*dır, *Proje Çalışanı* bir *Görüntüleyici*dir, *Görüntüleyici* bir *Kayıtlı Kullanıcı*dır; alt aktör üst aktörün tüm senaryolarını devralır. Bu hiyerarşi koddaki yetki matrisinin (`VIEWER ⊂ MEMBER ⊂ MANAGER`) birebir karşılığıdır.
+- **«include» Yetkiyi denetle:** Her değiştirici senaryo önce aktörün rolünde ilgili yetkinin bulunduğunu denetler (RBAC); yetki yoksa 403 döner. Ekip ve sistem rolü değişiklikleri ayrıca *son yönetici korumasını* içerir.
 - **«include» (zorunlu alt davranış):** Bağımlılık tanımlamak her zaman kural doğrulamayı, doğrulama da her zaman döngü tespitini içerir. Görev başlatmak her zaman ön koşul denetimini içerir. Her değişiklik her zaman yayınlanır.
 - **«extend» (isteğe bağlı genişleme):** Strateji seçimi, sıralamayı görüntüleme senaryosunu isteğe bağlı olarak genişletir (seçilmezse varsayılan strateji kullanılır).
 
@@ -809,10 +899,11 @@ flowchart LR
 
 | Alan | Açıklama |
 |---|---|
-| Birincil aktör | Proje Üyesi |
-| Ön koşul | Kullanıcı giriş yapmış ve projenin üyesi; projede en az iki görev var. |
-| Ana akış | 1. Üye "Bu görev" ve "Ön koşul" görevlerini seçer. 2. Sistem kimlik, üyelik ve istek gövdesini doğrular. 3. Sistem doğrulama zincirini çalıştırır (kendine bağımlılık, aynı proje, tekrar, durum tutarlılığı, döngü). 4. Sistem bağımlılığı kaydeder. 5. Sistem olayı yayınlar; diğer üyelerin ekranı ve plan güncellenir; etkinlik akışına kayıt düşülür. |
+| Birincil aktör | Proje Çalışanı (ve kalıtımla Proje Yöneticisi, Sistem Yöneticisi) |
+| Ön koşul | Kullanıcı giriş yapmış ve projede `DEPENDENCY_MANAGE` yetkisine sahip; projede en az iki görev var. |
+| Ana akış | 1. Çalışan "Bu görev" ve "Ön koşul" görevlerini seçer. 2. Sistem kimliği, rol yetkisini (RBAC) ve istek gövdesini doğrular. 3. Sistem doğrulama zincirini çalıştırır (kendine bağımlılık, aynı proje, tekrar, durum tutarlılığı, döngü). 4. Sistem bağımlılığı kaydeder. 5. Sistem olayı yayınlar; diğer üyelerin ekranı ve plan güncellenir; etkinlik akışına kayıt düşülür. |
 | Alternatif akış 3a | Döngü oluşacaksa: sistem 409 `CYCLE_DETECTED` döner, arayüz döngü yolunu (ör. *C → A → B → C*) gösterir; kayıt yapılmaz. |
+| Alternatif akış 2a | Kullanıcı görüntüleyiciyse: 403 "Görüntüleyici rolü bağımlılık ekleme/kaldırma yetkisine sahip değil." (Arayüzde form zaten gösterilmez.) |
 | Alternatif akış 3b | Bağımlı görev zaten başlamış ve ön koşul bitmemişse: 409, açıklayıcı mesaj. |
 | Son koşul | Graf DAG olmaya devam eder; tüm üyeler güncel planı görür. |
 
@@ -820,8 +911,8 @@ flowchart LR
 
 | Alan | Açıklama |
 |---|---|
-| Birincil aktör | Proje Üyesi |
-| Ana akış | 1. Üye "Başlat / Tamamla / Duraklat / Yeniden aç" düğmesine basar. 2. Sistem görevin mevcut durum nesnesine eylemi iletir (State). 3. Geçerliyse yeni durum kaydedilir (DONE ise tamamlanma zamanı yazılır). 4. Olay yayınlanır, plan yeniden hesaplanır (yeni "hazır" görevler belirir). |
+| Birincil aktör | Proje Çalışanı |
+| Ana akış | 1. Çalışan "Başlat / Tamamla / Duraklat / Yeniden aç" düğmesine basar. 2. Sistem görevin mevcut durum nesnesine eylemi iletir (State). 3. Geçerliyse yeni durum kaydedilir (DONE ise tamamlanma zamanı yazılır). 4. Olay yayınlanır, plan yeniden hesaplanır (yeni "hazır" görevler belirir). |
 | Alternatif akış 2a | Ön koşulu tamamlanmamış görev başlatılamaz: 422, engelleyen görevlerin listesi. (Arayüzde düğme zaten devre dışıdır ve ipucu gösterir.) |
 | Alternatif akış 2b | Ardılı başlamış görev yeniden açılamaz: 422. |
 
@@ -829,9 +920,28 @@ flowchart LR
 
 | Alan | Açıklama |
 |---|---|
-| Birincil aktör | Proje Üyesi |
-| Ana akış | 1. Üye "Akıllı plan" sekmesini açar ve isteğe bağlı olarak strateji seçer. 2. Sistem grafı kurar, döngü olup olmadığını denetler. 3. Seçili stratejiyle yürütme sırasını, paralel aşamaları, hazır görevleri, kritik yolu ve süreleri hesaplar. 4. Arayüz grafı (sütunlar = paralel aşamalar, kırmızı = kritik yol) ve listeleri gösterir. |
+| Birincil aktör | Görüntüleyici (ve kalıtımla tüm proje rolleri) |
+| Ana akış | 1. Kullanıcı "Akıllı plan" sekmesini açar ve isteğe bağlı olarak strateji seçer. 2. Sistem grafı kurar, döngü olup olmadığını denetler. 3. Seçili stratejiyle yürütme sırasını, paralel aşamaları, hazır görevleri, kritik yolu ve süreleri hesaplar. 4. Arayüz grafı (sütunlar = paralel aşamalar, kırmızı = kritik yol) ve listeleri gösterir. |
 | Alternatif akış 2a | Grafta döngü varsa (ör. veritabanına dışarıdan eklenmiş): sıralama yerine döngü yolu gösterilir. |
+
+**UC06 — Ekibi ve rolleri yönet**
+
+| Alan | Açıklama |
+|---|---|
+| Birincil aktör | Proje Yöneticisi (ve kalıtımla Sistem Yöneticisi) |
+| Ön koşul | Kullanıcı projede `MEMBER_MANAGE` yetkisine sahip. |
+| Ana akış | 1. Yönetici "Ekip" sekmesinde e-posta ve rol (Proje yöneticisi / Proje çalışanı / Görüntüleyici) seçip üye ekler ya da mevcut üyenin rol seçicisini değiştirir. 2. Sistem yetkiyi ve rol adını doğrular. 3. Üyelik kaydedilir, `member.added` / `member.role_changed` olayı yayınlanır. 4. Etkilenen kullanıcının yetkileri **bir sonraki isteğinde** değişir (yeniden giriş gerekmez). |
+| Alternatif akış 2a | Değiştirilen/çıkarılan kişi projenin tek yöneticisiyse: 400 "Projenin tek yöneticisi rolü değiştirilemez; önce başka bir üyeyi yönetici yapın." |
+| Alternatif akış 2b | Kullanıcı yönetici değilse: 403; arayüzde rol seçiciler yerine salt rol etiketi gösterilir. |
+
+**UC19 — Kullanıcıların sistem rolünü yönet**
+
+| Alan | Açıklama |
+|---|---|
+| Birincil aktör | Sistem Yöneticisi |
+| Ana akış | 1. Yönetici üst çubuktaki "Kullanıcı yönetimi" bağlantısıyla `/admin` sayfasını açar. 2. Sistem tüm kullanıcıları (parola özeti olmadan) listeler. 3. Yönetici bir kullanıcının sistem rolünü *Sistem yöneticisi* / *Standart kullanıcı* olarak değiştirir. |
+| Alternatif akış 3a | Yönetici kendi rolünü düşüremez; sistemde son yönetici kalıyorsa düşürülemez: 400. |
+| Alternatif akış 1a | Standart kullanıcı `/admin` adresine giderse ana sayfaya yönlendirilir; API doğrudan çağrılırsa 403. |
 
 ---
 
@@ -920,7 +1030,7 @@ Kaynak: [`database/schema.sql`](../database/schema.sql), ER: [`docs/diagrams/er-
 
 ```mermaid
 erDiagram
-    users ||--o{ projects : "sahibidir"
+    users ||--o{ projects : "oluşturur"
     users ||--o{ project_members : "üyedir"
     projects ||--|{ project_members : "üyeleri"
     projects ||--o{ tasks : "içerir"
@@ -935,6 +1045,7 @@ erDiagram
         VARCHAR name
         VARCHAR email UK
         VARCHAR password_hash
+        ENUM system_role "ADMIN | USER"
         DATETIME created_at
     }
     projects {
@@ -947,7 +1058,7 @@ erDiagram
     project_members {
         INT project_id PK,FK
         INT user_id PK,FK
-        ENUM role
+        ENUM role "MANAGER | MEMBER | VIEWER"
     }
     tasks {
         INT id PK
@@ -981,6 +1092,8 @@ erDiagram
 - **İndeksler:** Tüm sorgular `project_id` ile filtrelendiğinden ilgili kolonlar indekslidir; etkinlik akışı için `(project_id, created_at)` bileşik indeksi vardır.
 - `task_dependencies.project_id` alanı bilinçli bir **denormalizasyondur**: bir projenin tüm bağımlılıkları tek ve indeksli bir sorguyla okunur (analiz en sık çalışan işlemdir).
 - Karakter seti `utf8mb4` (Türkçe karakterler ve emoji).
+- **Roller iki kolonda:** sistem rolü kullanıcıya ait olduğundan `users.system_role`, proje rolü kullanıcı-proje ikilisine ait olduğundan `project_members.role` kolonundadır (3NF). Rol → yetki eşlemesi bilinçli olarak tabloya değil koda (`ROLE_PERMISSIONS`) konmuştur: yetkiler kodla birlikte sürümlenir, test edilir ve her istekte veritabanı sorgusu gerektirmez (YAGNI — dinamik rol tanımlama gereksinimi yoktur).
+- **Geçiş betiği:** Rolsüz şemayla kurulmuş veritabanları `database/migrations/002_roles.sql` ile yükseltilir (OWNER → MANAGER, `system_role` kolonu).
 
 ---
 
@@ -990,9 +1103,9 @@ erDiagram
 
 | İlke | Projedeki somut karşılığı |
 |---|---|
-| **S — Tek Sorumluluk** | `DependencyGraph` yalnızca yapı; `CycleDetector` yalnızca döngü; `CriticalPathAnalyzer` yalnızca CPM; `ParallelGroupAnalyzer` yalnızca paralellik. Her doğrulama kuralı tek bir iş kuralı. `ProjectAccessPolicy` yalnızca yetki. Controller'lar yalnızca HTTP çevirisi. `ActivityService` yalnızca günlük. |
-| **O — Açık/Kapalı** | Yeni sıralama stratejisi: yeni sınıf + `factory.register(...)` — mevcut kod değişmez. Yeni doğrulama kuralı: yeni `DependencyRule` alt sınıfı. Yeni bildirim kanalı (ör. e-posta): yeni `EventSubscriber`. Yeni hata türü: `AppError` alt sınıfı; `errorHandler` değişmez. CPM, süre seçici parametre ile "kalan süre" için genişletilir. |
-| **L — Liskov Yerine Geçme** | `InMemory*` ve `MySql*` depoları aynı sözleşmeyi sağlar; tüm API testleri bellek içi depolarla, üretim MySQL ile aynı servis kodunu çalıştırır. Her strateji `ISchedulingStrategy` sözleşmesine (bağımlılıklara uyan tam sıra) uyar — testte üç strateji için de doğrulanır. |
+| **S — Tek Sorumluluk** | `DependencyGraph` yalnızca yapı; `CycleDetector` yalnızca döngü; `CriticalPathAnalyzer` yalnızca CPM; `ParallelGroupAnalyzer` yalnızca paralellik. Her doğrulama kuralı tek bir iş kuralı. `ProjectAccessPolicy` yalnızca yetki kararı; `ROLE_PERMISSIONS` yalnızca rol→yetki eşlemesi; `UserAdminService` yalnızca sistem rolü yönetimi. Controller'lar yalnızca HTTP çevirisi. `ActivityService` yalnızca günlük. |
+| **O — Açık/Kapalı** | Yeni sıralama stratejisi: yeni sınıf + `factory.register(...)` — mevcut kod değişmez. Yeni doğrulama kuralı: yeni `DependencyRule` alt sınıfı. Yeni bildirim kanalı (ör. e-posta): yeni `EventSubscriber`. Yeni hata türü: `AppError` alt sınıfı; `errorHandler` değişmez. Yeni proje rolü: yetki matrisine bir satır; yeni sistem rolü: yeni `ProjectAccessStrategy` — rotalar değişmez. CPM, süre seçici parametre ile "kalan süre" için genişletilir. |
+| **L — Liskov Yerine Geçme** | `InMemory*` ve `MySql*` depoları aynı sözleşmeyi sağlar; tüm API testleri bellek içi depolarla, üretim MySQL ile aynı servis kodunu çalıştırır. Her strateji `ISchedulingStrategy` sözleşmesine (bağımlılıklara uyan tam sıra) uyar — testte üç strateji için de doğrulanır. `AdminAccessStrategy` ve `MembershipAccessStrategy` aynı `ProjectAccessStrategy` sözleşmesini (erişim yoksa `null`) sağlar. |
 | **I — Arayüz Ayrımı** | Servisler geniş `IEventBus` yerine yalnızca `IEventPublisher`'a bağımlı. Depo arayüzleri kaynak başına ayrı; `ScheduleService` kullanıcı/proje depolarını görmez. `IPasswordHasher` ve `ITokenService` ayrı. |
 | **D — Bağımlılıkların Tersine Çevrilmesi** | Üst seviye servisler somut sınıflara değil arayüzlere bağımlı (`ITaskRepository`, `ITokenService`, `IPasswordHasher`, `IEventPublisher`). Somut sınıflar yalnızca `container.ts`'te oluşturulur. |
 
@@ -1000,7 +1113,7 @@ erDiagram
 
 - Kahn iskeleti tek yerde (Template Method); topolojik sıra yardımcı fonksiyonu `topology.ts` üç analizci tarafından paylaşılır.
 - Graf kurulumu tek yerde (`DependencyGraphBuilder`), iki servis kullanır.
-- Yetki kuralları tek yerde (`ProjectAccessPolicy`), hem HTTP ara katmanı hem Socket.IO kullanır.
+- Yetki kuralları tek yerde (`ProjectAccessPolicy` + `ROLE_PERMISSIONS`), hem HTTP ara katmanı hem Socket.IO kullanır; istemci de aynı yetki adlarıyla (`can(access, 'TASK_DELETE')`) karar verir.
 - MySQL satır→varlık eşleyicileri ve dinamik `SET` üreticisi (`buildSet`) tek yerde.
 - İstemcide görev oluşturma ve düzenleme aynı `TaskForm`'u; tüm kullanıcı işlemleri aynı `run` sarmalayıcısını (hata bildirimi + yeniden yükleme) kullanır.
 - Hata yanıt biçimi tek yerde (`errorHandler`), istemcide tek yerde çözümlenir (`HttpClient`).
@@ -1015,6 +1128,7 @@ erDiagram
 ### 9.4 YAGNI (You Aren't Gonna Need It)
 
 - Mikroservis, mesaj kuyruğu, önbellek katmanı, ORM eklenmedi.
+- Rol/yetki tanımları veritabanında yönetilebilir yapılmadı (dinamik rol editörü yok); dört sabit rol gereksinimi karşılıyor. Matris kodda olduğundan ihtiyaç doğarsa tabloya taşınması tek bir sınıfı etkiler.
 - Görev atama, son tarih, bağımlılık türleri (SS/FF/SF), kaynak kısıtlı çizelgeleme kapsam dışı bırakıldı (Bölüm 1.3); ancak tasarım bunların eklenmesine açıktır (yeni strateji, yeni kural).
 - Kullanılmayan kod bırakılmadı (TypeScript `noUnusedLocals`, `noUnusedParameters` açık).
 
@@ -1023,6 +1137,7 @@ erDiagram
 - Servisler Express, Socket.IO, MySQL veya bcrypt'i **import etmez**; yalnızca alan tiplerine ve arayüzlere bağımlıdır.
 - Servisler bildirimin kime gideceğini bilmez (Observer).
 - `ScheduleService` somut strateji sınıflarını bilmez (Factory).
+- Rotalar ve servisler rol adı bilmez; yalnızca yetki adı bilir. `ProjectAccessPolicy` somut erişim stratejilerini değil, bileşim kökünde verilen kaydı kullanır.
 - İstemcide sunum bileşenleri API'yi bilmez; yalnızca prop alır.
 - İstemci ile sunucu yalnızca JSON sözleşmesi ve olay adlarıyla bağlıdır.
 
@@ -1050,7 +1165,9 @@ erDiagram
 
 - bcrypt (10 tur) ile parola özeti; giriş hatasında kullanıcının var olup olmadığı sızdırılmaz.
 - JWT (varsayılan 8 saat); Socket.IO el sıkışmasında da doğrulanır.
-- Her proje kaynağında üyelik, yönetim işlemlerinde sahiplik denetimi (`requireProjectAccess`).
+- **Rol tabanlı erişim denetimi (RBAC):** her proje rotası gereken yetkiyi bildirir (`requirePermission`), yönetim uç noktaları `requireSystemRole(ADMIN)` ister. Arayüzdeki gizleme yalnızca kullanılabilirlik içindir; asıl denetim her zaman sunucudadır.
+- Sistem rolü JWT'ye gömülmez, her istekte veritabanından okunur (yetki geri alma anında geçerli). Kayıt şeması `systemRole` alanını yok sayar; yönetici yalnızca başka bir yönetici tarafından atanabilir.
+- Son yönetici korumaları: projede en az bir proje yöneticisi, sistemde en az bir sistem yöneticisi kalır.
 - Görev ve bağımlılık kimlikleri her zaman proje kimliğiyle birlikte doğrulanır (başka projenin kaynağına erişim engellenir — IDOR koruması).
 - Parametreli SQL; dinamik `SET` ifadesi yalnızca beyaz listedeki kolon adlarıyla kurulur.
 - `express.json` boyut sınırı (100 kb), `x-powered-by` kapalı, CORS yalnızca yapılandırılmış kökene açık.
@@ -1069,7 +1186,7 @@ erDiagram
 
 ## 11. REST API ve gerçek zamanlı olaylar
 
-Tüm uç noktalar `/api` altındadır; `🔒` JWT gerektirir, `👥` proje üyeliği, `👑` proje sahipliği gerektirir.
+Tüm uç noktalar `/api` altındadır. *Yetki* sütunu, rotanın istediği RBAC yetkisidir; `🔒` yalnızca JWT gerektirir. Hangi rolün o yetkiye sahip olduğu için Bölüm 3.14'teki matrise bakınız (👁 = görüntüleyici dahil tüm roller, 🛠 = çalışan ve üstü, 👑 = proje yöneticisi ve üstü, 🛡 = yalnızca sistem yöneticisi).
 
 | Yöntem | Uç nokta | Yetki | Açıklama |
 |---|---|---|---|
@@ -1077,24 +1194,27 @@ Tüm uç noktalar `/api` altındadır; `🔒` JWT gerektirir, `👥` proje üyel
 | POST | `/auth/login` | — | Giriş; `{ user, token }` |
 | GET | `/auth/me` | 🔒 | Oturumdaki kullanıcı |
 | GET | `/schedule/strategies` | 🔒 | Kullanılabilir sıralama stratejileri |
-| GET | `/projects` | 🔒 | Üyesi olunan projeler (rol + ilerleme) |
+| GET | `/projects` | 🔒 | Üyesi olunan projeler (rol + ilerleme); sistem yöneticisi için tüm projeler |
 | POST | `/projects` | 🔒 | Proje oluştur |
-| GET | `/projects/:id` | 👥 | Proje ayrıntısı + kullanıcının rolü |
-| PATCH | `/projects/:id` | 👑 | Proje düzenle |
-| DELETE | `/projects/:id` | 👑 | Proje sil |
-| GET | `/projects/:id/members` | 👥 | Üyeler |
-| POST | `/projects/:id/members` | 👑 | E-posta ile üye ekle |
-| DELETE | `/projects/:id/members/:userId` | 👑 | Üye çıkar |
-| GET | `/projects/:id/activity` | 👥 | Son etkinlikler |
-| GET | `/projects/:id/tasks` | 👥 | Görevler |
-| POST | `/projects/:id/tasks` | 👥 | Görev oluştur |
-| PATCH | `/projects/:id/tasks/:taskId` | 👥 | Görev düzenle |
-| DELETE | `/projects/:id/tasks/:taskId` | 👥 | Görev sil (bağımlılıklarıyla) |
-| POST | `/projects/:id/tasks/:taskId/status` | 👥 | `{ action: start \| complete \| pause \| reopen }` |
-| GET | `/projects/:id/dependencies` | 👥 | Bağımlılıklar |
-| POST | `/projects/:id/dependencies` | 👥 | `{ taskId, dependsOnTaskId }` |
-| DELETE | `/projects/:id/dependencies/:depId` | 👥 | Bağımlılık kaldır |
-| GET | `/projects/:id/schedule?strategy=` | 👥 | Akıllı plan: `PRIORITY` \| `SHORTEST_DURATION` \| `CRITICAL_PATH` |
+| GET | `/projects/:id` | 👁 `PROJECT_VIEW` | Proje ayrıntısı + `access: { role, viaAdmin, permissions }` |
+| PATCH | `/projects/:id` | 👑 `PROJECT_UPDATE` | Proje düzenle |
+| DELETE | `/projects/:id` | 👑 `PROJECT_DELETE` | Proje sil |
+| GET | `/projects/:id/members` | 👁 `PROJECT_VIEW` | Üyeler ve rolleri |
+| POST | `/projects/:id/members` | 👑 `MEMBER_MANAGE` | `{ email, role? }` — rolüyle üye ekle (varsayılan `MEMBER`) |
+| PATCH | `/projects/:id/members/:userId` | 👑 `MEMBER_MANAGE` | `{ role }` — üyenin proje rolünü değiştir |
+| DELETE | `/projects/:id/members/:userId` | 👑 `MEMBER_MANAGE` | Üye çıkar |
+| GET | `/projects/:id/activity` | 👁 `PROJECT_VIEW` | Son etkinlikler |
+| GET | `/projects/:id/tasks` | 👁 `PROJECT_VIEW` | Görevler |
+| POST | `/projects/:id/tasks` | 🛠 `TASK_CREATE` | Görev oluştur |
+| PATCH | `/projects/:id/tasks/:taskId` | 🛠 `TASK_UPDATE` | Görev düzenle |
+| DELETE | `/projects/:id/tasks/:taskId` | 👑 `TASK_DELETE` | Görev sil (bağımlılıklarıyla) |
+| POST | `/projects/:id/tasks/:taskId/status` | 🛠 `TASK_STATUS_CHANGE` | `{ action: start \| complete \| pause \| reopen }` |
+| GET | `/projects/:id/dependencies` | 👁 `PROJECT_VIEW` | Bağımlılıklar |
+| POST | `/projects/:id/dependencies` | 🛠 `DEPENDENCY_MANAGE` | `{ taskId, dependsOnTaskId }` |
+| DELETE | `/projects/:id/dependencies/:depId` | 🛠 `DEPENDENCY_MANAGE` | Bağımlılık kaldır |
+| GET | `/projects/:id/schedule?strategy=` | 👁 `PROJECT_VIEW` | Akıllı plan: `PRIORITY` \| `SHORTEST_DURATION` \| `CRITICAL_PATH` |
+| GET | `/admin/users` | 🛡 `ADMIN` | Tüm kullanıcılar (parola özeti olmadan) |
+| PATCH | `/admin/users/:userId` | 🛡 `ADMIN` | `{ systemRole: ADMIN \| USER }` |
 
 **Örnek döngü hatası yanıtı**
 
@@ -1114,13 +1234,13 @@ Tüm uç noktalar `/api` altındadır; `🔒` JWT gerektirir, `👥` proje üyel
 |---|---|---|
 | İstemci → sunucu | `project:join` | `projectId`, onay geri çağrısı `{ ok, error? }` |
 | İstemci → sunucu | `project:leave` | `projectId` |
-| Sunucu → istemci | `project:event` | `{ type, projectId, actor, message, payload, occurredAt }` — `type`: `task.created`, `task.updated`, `task.deleted`, `task.status_changed`, `dependency.added`, `dependency.removed`, `member.added`, `member.removed`, `project.updated`, `project.deleted` |
+| Sunucu → istemci | `project:event` | `{ type, projectId, actor, message, payload, occurredAt }` — `type`: `task.created`, `task.updated`, `task.deleted`, `task.status_changed`, `dependency.added`, `dependency.removed`, `member.added`, `member.removed`, `member.role_changed`, `project.updated`, `project.deleted` |
 
 ---
 
 ## 12. Test stratejisi
 
-`npm test` — **7 dosyada 63 test**, tamamı başarılı.
+`npm test` — **9 dosyada 81 test**, tamamı başarılı.
 
 | Dosya | Kapsam | Örnek doğrulamalar |
 |---|---|---|
@@ -1131,8 +1251,10 @@ Tüm uç noktalar `/api` altındadır; `🔒` JWT gerektirir, `👥` proje üyel
 | `domain/domain.test.ts` | State, Observer, KeyedLock | Geçersiz geçişlerin reddi; hatalı gözlemcinin diğerlerini engellememesi; kilidin sıralaması |
 | `api/api.test.ts` | Uçtan uca REST (bellek içi depolar) | Yetkilendirme (403/404), 409 döngü, 422 durum, kaskad silme, etkinlik akışı |
 | `api/realtime.test.ts` | Gerçek Socket.IO sunucusu + istemcisi | Üye olayı alır, üye olmayan alamaz; geçersiz belirteç reddedilir |
+| `domain/access.test.ts` | RBAC matrisi, `AccessGrant`, erişim stratejileri | Rol hiyerarşisinin (VIEWER ⊂ MEMBER ⊂ MANAGER) korunması; yöneticinin üye olmadan tam yetkisi; sistem rolü değişince stratejinin değişmesi |
+| `api/roles.test.ts` | Dört rol uçtan uca | Görüntüleyicinin 6 farklı değiştirici isteğe 403 alması; çalışanın görev silememesi; rol değişikliğinin anında etkisi; son yönetici koruması; kayıtla admin olunamaması; admin paneli |
 
-Arayüz ayrıca tarayıcıda elle test edilmiştir: giriş, plan ekranı, döngü engelleme mesajı, durum geçişleri ve ikinci bir kullanıcının değişikliğinin anlık bildirimi.
+Arayüz ayrıca tarayıcıda elle test edilmiştir: dört örnek hesapla giriş ve role göre gizlenen kontroller, yönetim paneli, plan ekranı, döngü engelleme mesajı, durum geçişleri ve ikinci bir kullanıcının değişikliğinin anlık bildirimi.
 
 ---
 
@@ -1144,6 +1266,7 @@ Arayüz ayrıca tarayıcıda elle test edilmiştir: giriş, plan ekranı, döng�
 | Sınırsız iş gücü varsayımı | `k` kişilik ekip için kaynak kısıtlı liste çizelgeleme: yeni bir `ISchedulingStrategy` + analizci. |
 | Yalnızca Finish-to-Start | `Dependency`'ye `type` alanı ve CPM'de tür bazlı kayma hesabı. |
 | Görev atama / son tarih yok | `Task`'a `assigneeId`, `dueDate`; son tarih riskini değerlendiren yeni bir strateji. |
+| Proje rolleri sabit (4 rol) | Rol/yetki matrisini veritabanına taşıyıp yönetim panelinden düzenlenebilir yapmak; yalnızca `ROLE_PERMISSIONS`'ın kaynağı değişir. |
 | Değişiklikte tüm veriler yeniden yüklenir | Büyük projelerde olay yükü ile istemci tarafı yama (patch) veya yalnızca etkilenen kaynakların yeniden yüklenmesi. |
 
 ---

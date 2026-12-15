@@ -1,5 +1,5 @@
 import { Project, ProjectChanges, ProjectMemberView, ProjectSummary } from '../domain/entities';
-import { ProjectRole } from '../domain/enums';
+import { PROJECT_ROLE_LABEL, ProjectRole, SystemRole } from '../domain/enums';
 import { ConflictError, NotFoundError, ValidationError } from '../domain/errors';
 import { createEvent, DomainEventType, EventActor, IEventPublisher } from '../domain/events';
 import { IProjectMemberRepository, IProjectRepository, IUserRepository } from '../repositories/interfaces';
@@ -11,8 +11,9 @@ export interface CreateProjectInput {
 
 /**
  * Proje ve üyelik kullanım senaryoları.
- * Yetki kontrolü (üye mi / sahip mi) API katmanında ProjectAccessPolicy ile
- * yapılır; servis yalnızca iş kurallarıyla ilgilenir.
+ * Yetki kontrolü ("bu kullanıcının MEMBER_MANAGE yetkisi var mı?") API
+ * katmanında ProjectAccessPolicy ile yapılır; servis yalnızca iş
+ * kurallarıyla (ör. projede en az bir yönetici kalmalı) ilgilenir.
  */
 export class ProjectService {
   constructor(
@@ -22,8 +23,12 @@ export class ProjectService {
     private readonly events: IEventPublisher,
   ) {}
 
-  listForUser(userId: number): Promise<ProjectSummary[]> {
-    return this.projects.findSummariesByMember(userId);
+  /** Standart kullanıcı üyesi olduğu projeleri, sistem yöneticisi tüm projeleri görür. */
+  async listForUser(userId: number): Promise<ProjectSummary[]> {
+    const user = await this.users.findById(userId);
+    return user?.systemRole === SystemRole.ADMIN
+      ? this.projects.findAllSummaries(userId)
+      : this.projects.findSummariesByMember(userId);
   }
 
   async create(actor: EventActor, input: CreateProjectInput): Promise<Project> {
@@ -32,7 +37,8 @@ export class ProjectService {
       description: input.description?.trim() || null,
       ownerId: actor.id,
     });
-    await this.members.add(project.id, actor.id, ProjectRole.OWNER);
+    // Projeyi oluşturan kullanıcı projenin ilk yöneticisi olur.
+    await this.members.add(project.id, actor.id, ProjectRole.MANAGER);
     return project;
   }
 
@@ -66,29 +72,59 @@ export class ProjectService {
     return this.members.listByProject(projectId);
   }
 
-  async addMember(actor: EventActor, projectId: number, email: string): Promise<ProjectMemberView> {
+  async addMember(
+    actor: EventActor,
+    projectId: number,
+    email: string,
+    role: ProjectRole = ProjectRole.MEMBER,
+  ): Promise<ProjectMemberView> {
     const user = await this.users.findByEmail(email.trim().toLowerCase());
     if (!user) throw new NotFoundError('Bu e-posta adresiyle kayıtlı kullanıcı bulunamadı.');
     if (await this.members.find(projectId, user.id)) {
       throw new ConflictError(`${user.name} zaten bu projenin üyesi.`);
     }
 
-    const membership = await this.members.add(projectId, user.id, ProjectRole.MEMBER);
+    const membership = await this.members.add(projectId, user.id, role);
     const view: ProjectMemberView = { ...membership, name: user.name, email: user.email };
     this.events.publish(
-      createEvent(DomainEventType.MEMBER_ADDED, projectId, actor, `${actor.name}, ${user.name} kullanıcısını projeye ekledi.`, {
-        member: view,
-      }),
+      createEvent(
+        DomainEventType.MEMBER_ADDED,
+        projectId,
+        actor,
+        `${actor.name}, ${user.name} kullanıcısını ${PROJECT_ROLE_LABEL[role].toLocaleLowerCase('tr-TR')} olarak projeye ekledi.`,
+        { member: view },
+      ),
+    );
+    return view;
+  }
+
+  async changeMemberRole(
+    actor: EventActor,
+    projectId: number,
+    userId: number,
+    role: ProjectRole,
+  ): Promise<ProjectMemberView> {
+    const membership = await this.requireMembership(projectId, userId);
+    if (membership.role === role) throw new ValidationError('Üye zaten bu role sahip.');
+    if (membership.role === ProjectRole.MANAGER) await this.assertNotLastManager(projectId, 'rolü değiştirilemez');
+
+    await this.members.updateRole(projectId, userId, role);
+    const view = (await this.members.listByProject(projectId)).find((m) => m.userId === userId)!;
+    this.events.publish(
+      createEvent(
+        DomainEventType.MEMBER_ROLE_CHANGED,
+        projectId,
+        actor,
+        `${actor.name}, ${view.name} kullanıcısının rolünü "${PROJECT_ROLE_LABEL[role]}" yaptı.`,
+        { member: view },
+      ),
     );
     return view;
   }
 
   async removeMember(actor: EventActor, projectId: number, userId: number): Promise<void> {
-    const membership = await this.members.find(projectId, userId);
-    if (!membership) throw new NotFoundError('Kullanıcı bu projenin üyesi değil.');
-    if (membership.role === ProjectRole.OWNER) {
-      throw new ValidationError('Proje sahibi projeden çıkarılamaz.');
-    }
+    const membership = await this.requireMembership(projectId, userId);
+    if (membership.role === ProjectRole.MANAGER) await this.assertNotLastManager(projectId, 'projeden çıkarılamaz');
 
     await this.members.remove(projectId, userId);
     this.events.publish(
@@ -96,5 +132,18 @@ export class ProjectService {
         userId,
       }),
     );
+  }
+
+  private async requireMembership(projectId: number, userId: number) {
+    const membership = await this.members.find(projectId, userId);
+    if (!membership) throw new NotFoundError('Kullanıcı bu projenin üyesi değil.');
+    return membership;
+  }
+
+  /** İş kuralı: bir projede her zaman en az bir proje yöneticisi bulunmalıdır. */
+  private async assertNotLastManager(projectId: number, action: string): Promise<void> {
+    if ((await this.members.countByRole(projectId, ProjectRole.MANAGER)) <= 1) {
+      throw new ValidationError(`Projenin tek yöneticisi ${action}; önce başka bir üyeyi yönetici yapın.`);
+    }
   }
 }

@@ -12,6 +12,7 @@ export enum DomainEventType {
   PROJECT_DELETED = 'project.deleted',
   MEMBER_ADDED = 'member.added',
   MEMBER_REMOVED = 'member.removed',
+  MEMBER_ROLE_CHANGED = 'member.role_changed',
   TASK_CREATED = 'task.created',
   TASK_UPDATED = 'task.updated',
   TASK_DELETED = 'task.deleted',

@@ -18,9 +18,14 @@ package "Domain (Alan)" {
     HIGH
     CRITICAL
   }
+  enum SystemRole {
+    ADMIN
+    USER
+  }
   enum ProjectRole {
-    OWNER
+    MANAGER
     MEMBER
+    VIEWER
   }
   enum TaskAction {
     START
@@ -34,6 +39,7 @@ package "Domain (Alan)" {
     +name: string
     +email: string
     +passwordHash: string
+    +systemRole: SystemRole
     +createdAt: Date
   }
   class Project <<entity>> {
@@ -76,7 +82,7 @@ package "Domain (Alan)" {
 
   User "1" -- "0..*" ProjectMember : üyelik >
   Project "1" *-- "1..*" ProjectMember
-  User "1" -- "0..*" Project : sahibi >
+  User "1" -- "0..*" Project : oluşturur >
   Project "1" *-- "0..*" Task
   Project "1" *-- "0..*" ActivityLog
   Task "1" -- "0..*" Dependency : bağımlı görev >
@@ -84,6 +90,37 @@ package "Domain (Alan)" {
   Task --> TaskStatus
   Task --> TaskPriority
   ProjectMember --> ProjectRole
+  User --> SystemRole
+
+  ' ---- RBAC: rol -> yetki matrisi ----
+  enum Permission {
+    PROJECT_VIEW
+    PROJECT_UPDATE
+    PROJECT_DELETE
+    MEMBER_MANAGE
+    TASK_CREATE
+    TASK_UPDATE
+    TASK_DELETE
+    TASK_STATUS_CHANGE
+    DEPENDENCY_MANAGE
+  }
+  class ROLE_PERMISSIONS <<RBAC matrisi>> {
+    VIEWER: {PROJECT_VIEW}
+    MEMBER: VIEWER + görev/bağımlılık
+    MANAGER: tüm yetkiler
+  }
+  class AccessGrant <<value object>> {
+    +role: ProjectRole | null
+    +viaAdmin: boolean
+    -permissions: Set<Permission>
+    +{static} forRole(role): AccessGrant
+    +{static} forAdmin(role): AccessGrant
+    +can(p: Permission): boolean
+    +require(p: Permission): void
+  }
+  ROLE_PERMISSIONS --> ProjectRole
+  ROLE_PERMISSIONS --> Permission
+  AccessGrant ..> ROLE_PERMISSIONS : okur
 
   ' ---- State deseni ----
   interface TaskState <<State>> {
@@ -388,13 +425,26 @@ package "Services (Uygulama Katmanı)" {
     +create(actor, input): Promise<Project>
     +update(actor, projectId, changes): Promise<Project>
     +delete(actor, projectId): Promise<void>
-    +addMember(actor, projectId, email): Promise<ProjectMemberView>
+    +addMember(actor, projectId, email, role): Promise<ProjectMemberView>
+    +changeMemberRole(actor, projectId, userId, role): Promise<ProjectMemberView>
     +removeMember(actor, projectId, userId): Promise<void>
+    -assertNotLastManager(projectId): Promise<void>
+  }
+  class UserAdminService {
+    +list(): Promise<PublicUser[]>
+    +changeSystemRole(actorId, userId, role): Promise<PublicUser>
   }
   class ProjectAccessPolicy {
-    +assertMember(projectId, userId): Promise<ProjectMember>
-    +assertOwner(projectId, userId): Promise<ProjectMember>
+    -strategies: Record<SystemRole, ProjectAccessStrategy>
+    +resolve(projectId, userId): Promise<AccessGrant>
+    +authorize(projectId, userId, permission): Promise<AccessGrant>
+    +assertSystemRole(userId, role): Promise<User>
   }
+  interface ProjectAccessStrategy <<Strategy>> {
+    +resolve(projectId, userId): Promise<AccessGrant | null>
+  }
+  class MembershipAccessStrategy
+  class AdminAccessStrategy
   class TaskService {
     +list(projectId): Promise<Task[]>
     +create(actor, projectId, input): Promise<Task>
@@ -445,7 +495,14 @@ package "Services (Uygulama Katmanı)" {
   ProjectService --> IUserRepository
   ProjectService --> IEventPublisher
   ProjectAccessPolicy --> IProjectRepository
-  ProjectAccessPolicy --> IProjectMemberRepository
+  ProjectAccessPolicy --> IUserRepository
+  ProjectAccessPolicy o-- "2" ProjectAccessStrategy : sistem rolüne göre seçer >
+  ProjectAccessStrategy <|.. MembershipAccessStrategy
+  ProjectAccessStrategy <|.. AdminAccessStrategy
+  MembershipAccessStrategy --> IProjectMemberRepository
+  AdminAccessStrategy --> IProjectMemberRepository
+  ProjectAccessPolicy ..> AccessGrant : <<create>>
+  UserAdminService --> IUserRepository
   TaskService --> ITaskRepository
   TaskService --> IDependencyRepository
   TaskService --> TaskStateMachine

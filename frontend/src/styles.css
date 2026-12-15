@@ -878,3 +878,106 @@ label {
     width: auto;
   }
 }
+
+/* ---------- Roller ve yetkiler ---------- */
+.tag.role-MANAGER {
+  background: var(--accent-soft);
+  color: #3730a3;
+}
+.tag.role-MEMBER {
+  background: var(--success-soft);
+  color: #15803d;
+}
+.tag.role-VIEWER {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.tag.role-ADMIN {
+  background: #ffe4ea;
+  color: #be123c;
+}
+.tag.role-USER {
+  background: var(--bg);
+  color: var(--muted);
+}
+.role-banner {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--warning-soft);
+  color: #92400e;
+  font-size: 14px;
+}
+.role-banner.admin {
+  background: #ffe4ea;
+  color: #9f1239;
+}
+.role-select {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.inline-form .role-select {
+  flex: 0 0 auto;
+}
+.role-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.role-matrix th,
+.role-matrix td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+.role-matrix th:first-child,
+.role-matrix td:first-child {
+  text-align: left;
+}
+.role-matrix th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+}
+.role-matrix td.yes {
+  color: var(--success);
+  font-weight: 700;
+}
+.role-matrix td.no {
+  color: #b8bdc9;
+}
+.demo-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.demo-accounts p {
+  margin: 0 0 2px;
+}
+.demo-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+}
+.demo-account:hover,
+.demo-account.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.admin-table td {
+  vertical-align: middle;
+}

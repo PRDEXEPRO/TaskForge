@@ -15,7 +15,7 @@ import {
   TaskChanges,
   User,
 } from '../../domain/entities';
-import { ProjectRole, TaskStatus } from '../../domain/enums';
+import { ProjectRole, SystemRole, TaskStatus } from '../../domain/enums';
 import { NotFoundError } from '../../domain/errors';
 import {
   IActivityLogRepository,
@@ -61,6 +61,13 @@ export class InMemoryDataStore {
   }
 }
 
+/** Üye listesinde yöneticiler önce, görüntüleyiciler sonda gösterilir. */
+const ROLE_ORDER: Readonly<Record<ProjectRole, number>> = {
+  [ProjectRole.MANAGER]: 0,
+  [ProjectRole.MEMBER]: 1,
+  [ProjectRole.VIEWER]: 2,
+};
+
 /** Depo dışına referans sızdırmamak için kopyalar (kapsülleme). */
 const copy = <T>(value: T): T => structuredClone(value);
 
@@ -78,10 +85,25 @@ export class InMemoryUserRepository implements IUserRepository {
     return user ? copy(user) : null;
   }
 
+  async list(): Promise<User[]> {
+    return this.store.users.map(copy);
+  }
+
   async create(data: NewUser): Promise<User> {
     const user: User = { id: this.store.nextId(), ...data, createdAt: new Date() };
     this.store.users.push(user);
     return copy(user);
+  }
+
+  async updateSystemRole(id: number, role: SystemRole): Promise<User> {
+    const user = this.store.users.find((u) => u.id === id);
+    if (!user) throw new NotFoundError('Kullanıcı bulunamadı.');
+    user.systemRole = role;
+    return copy(user);
+  }
+
+  async countBySystemRole(role: SystemRole): Promise<number> {
+    return this.store.users.filter((u) => u.systemRole === role).length;
   }
 }
 
@@ -94,14 +116,23 @@ export class InMemoryProjectRepository implements IProjectRepository {
   }
 
   async findSummariesByMember(userId: number): Promise<ProjectSummary[]> {
-    return this.store.members
-      .filter((m) => m.userId === userId)
-      .map((membership) => {
-        const project = this.store.projects.find((p) => p.id === membership.projectId)!;
+    const memberOf = new Set(this.store.members.filter((m) => m.userId === userId).map((m) => m.projectId));
+    return this.summaries(userId, (p) => memberOf.has(p.id));
+  }
+
+  async findAllSummaries(viewerId: number): Promise<ProjectSummary[]> {
+    return this.summaries(viewerId, () => true);
+  }
+
+  private summaries(viewerId: number, include: (project: Project) => boolean): ProjectSummary[] {
+    return this.store.projects
+      .filter(include)
+      .map((project) => {
         const tasks = this.store.tasks.filter((t) => t.projectId === project.id);
+        const membership = this.store.members.find((m) => m.projectId === project.id && m.userId === viewerId);
         return {
           ...copy(project),
-          role: membership.role,
+          role: membership?.role ?? null,
           taskCount: tasks.length,
           doneCount: tasks.filter((t) => t.status === TaskStatus.DONE).length,
         };
@@ -142,13 +173,25 @@ export class InMemoryProjectMemberRepository implements IProjectMemberRepository
       .map((m) => {
         const user = this.store.users.find((u) => u.id === m.userId)!;
         return { ...copy(m), name: user.name, email: user.email };
-      });
+      })
+      .sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.joinedAt.getTime() - b.joinedAt.getTime());
   }
 
   async add(projectId: number, userId: number, role: ProjectRole): Promise<ProjectMember> {
     const member: ProjectMember = { projectId, userId, role, joinedAt: new Date() };
     this.store.members.push(member);
     return copy(member);
+  }
+
+  async updateRole(projectId: number, userId: number, role: ProjectRole): Promise<ProjectMember> {
+    const member = this.store.members.find((m) => m.projectId === projectId && m.userId === userId);
+    if (!member) throw new NotFoundError('Kullanıcı bu projenin üyesi değil.');
+    member.role = role;
+    return copy(member);
+  }
+
+  async countByRole(projectId: number, role: ProjectRole): Promise<number> {
+    return this.store.members.filter((m) => m.projectId === projectId && m.role === role).length;
   }
 
   async remove(projectId: number, userId: number): Promise<void> {

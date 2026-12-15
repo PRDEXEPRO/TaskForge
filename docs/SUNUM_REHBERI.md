@@ -10,31 +10,34 @@ Bu rehber, değerlendirmenin "Proje sunumu ve savunması" (%10) bölümü için 
 |---|---|---|---|
 | 1 | Başlık | TaskForge — Görev Bağımlılığı ve Akıllı İş Sıralama Sistemi | 0:20 |
 | 2 | Problem | Yanlış sıra, fark edilmeyen döngüler, kaçırılan paralellik, eşgüdüm eksikliği | 1:00 |
-| 3 | Gereksinimler | 19 fonksiyonel, 8 fonksiyonel olmayan gereksinim; kapsam dışı bırakılanlar (YAGNI) | 1:00 |
+| 3 | Gereksinimler | 24 fonksiyonel, 8 fonksiyonel olmayan gereksinim; 4 rol; kapsam dışı bırakılanlar (YAGNI) | 1:00 |
 | 4 | Mimari | Katmanlı + istemci-sunucu + olay güdümlü; neden mikroservis değil | 1:30 |
 | 5 | Desenler (1) | **Strategy + Template Method + Factory**: sıralama stratejileri | 1:30 |
 | 6 | Desenler (2) | **Chain of Responsibility** (doğrulama) + **State** (yaşam döngüsü) | 1:30 |
 | 7 | Desenler (3) | **Observer** (Socket.IO + günlük), **Facade**, **Builder**, **Repository + Abstract Factory + Singleton**, **DI** | 1:30 |
+| 7b | Roller | **RBAC yetki matrisi + Strategy (erişim)**: dört rol, rotalar yalnızca yetki ister | 1:00 |
 | 8 | Algoritmalar | Kahn + öncelik kuyruğu, DFS/BFS döngü tespiti, paralel aşamalar, CPM | 1:00 |
-| 9 | UML | Sınıf diyagramı (çokluklar), use case (include/extend, aktör genelleştirmesi) | 1:00 |
+| 9 | UML | Sınıf diyagramı (çokluklar), use case (include/extend, 6 aktörlü rol hiyerarşisi) | 1:00 |
 | 10 | İlkeler | SOLID'in her harfi için bir somut örnek; DRY, KISS, YAGNI, düşük bağlılık, yüksek uyum | 1:00 |
 | 11 | Canlı demo | Aşağıdaki senaryo | 2:00 |
-| 12 | Test ve kapanış | 63 test; sınırlamalar ve geliştirme önerileri | 0:30 |
+| 12 | Test ve kapanış | 81 test; sınırlamalar ve geliştirme önerileri | 0:30 |
 
 ---
 
 ## 2. Canlı demo senaryosu
 
-Hazırlık: `npm run dev:memory`; iki tarayıcı penceresi (biri gizli pencere).
+Hazırlık: `npm run dev:memory`; iki tarayıcı penceresi (biri gizli pencere). Giriş ekranındaki örnek hesap kartına tıklamak e-posta ve parolayı doldurur (parola: `demo1234`).
 
-1. **Pencere 1:** `demo@taskforge.dev` ile giriş → *E-Ticaret Sitesi Lansmanı* projesini aç.
+1. **Pencere 1:** `demo@taskforge.dev` (**Proje yöneticisi**) ile giriş → *E-Ticaret Sitesi Lansmanı* projesini aç.
 2. **Akıllı plan sekmesi:** Grafı göster — sütunlar paralel aşamalar, kırmızı zincir kritik yol (92 sa). Sıralı süre 154 sa → paralellikle 92 sa.
 3. **Stratejiyi değiştir:** "Öncelik önce" → "Kritik yol önce" → "En kısa süre önce"; yürütme sırasının değiştiğini ama bağımlılıkların hep korunduğunu göster.
-4. **Pencere 2:** `ayse@taskforge.dev` ile giriş → aynı projeyi aç (bağlantı göstergesi "Canlı").
+4. **Pencere 2:** `ayse@taskforge.dev` (**Proje çalışanı**) ile giriş → aynı projeyi aç (bağlantı göstergesi "Canlı"). Görev satırlarında *Sil* düğmesinin olmadığını göster: görev silme yalnızca proje yöneticisinde.
 5. **Döngü tespiti:** Pencere 1'de *Bağımlılıklar* sekmesi → "Backend API geliştirme", "Canlıya alma"ya bağımlı olsun → **Döngü engellendi** uyarısı ve döngü yolu.
 6. **Durum kuralı:** *Görevler* sekmesinde "Backend API geliştirme"nin *Başlat* düğmesi devre dışı (ipucu: önce Veritabanı tasarımı tamamlanmalı). "Veritabanı tasarımı" → *Tamamla*.
 7. **Gerçek zamanlı:** Pencere 2'de bildirim belirir ve "Backend API geliştirme" anında "hazır" etiketi alır; kalan süre azalır.
-8. **Etkinlik akışı:** *Ekip & etkinlik* sekmesinde tüm değişiklikler.
+8. **Etkinlik akışı ve roller:** *Ekip & etkinlik* sekmesinde tüm değişiklikler ve "Roller ve yetkiler" tablosu. Pencere 1'de Mehmet'in rolünü değiştirerek rol yönetimini göster.
+9. **Görüntüleyici:** Pencere 2'de çıkış yap → `mehmet@taskforge.dev` (**Görüntüleyici**) ile giriş: "Salt okunur erişim" uyarısı; görev formu, durum düğmeleri ve bağımlılık formu yok, ama plan ve graf görünür.
+10. **Sistem yöneticisi:** `admin@taskforge.dev` ile giriş: "Tüm projeler" listesi (üyesi olmadığı proje "Sistem yöneticisi" etiketiyle), üst çubukta **Kullanıcı yönetimi** → sistem rolü değiştirme; kendi rolünü değiştiremediğini göster.
 
 ---
 
@@ -49,7 +52,7 @@ C: Proje tek bir tutarlılık sınırına sahip: görev, bağımlılık ve anali
 C: Servisler Express, MySQL, Socket.IO veya bcrypt'i import etmiyor; yalnızca alan tiplerine ve arayüzlere bağımlı. Somut sınıflar yalnızca `container.ts`'te oluşturuluyor. Kanıtı: tüm API testleri aynı servis kodunu MySQL yerine bellek içi depolarla çalıştırıyor.
 
 **S: Gerçek zamanlılık nasıl çalışıyor? Başka projenin verisi sızabilir mi?**
-C: Soket bağlantısında JWT doğrulanıyor; projeye katılma isteğinde HTTP'deki aynı `ProjectAccessPolicy` ile üyelik denetleniyor ve soket `project:{id}` odasına alınıyor. Olaylar yalnızca o odaya yayılıyor. Üye çıkarıldığında soketleri odadan atılıyor. Testte üye olmayan kullanıcının olay almadığı doğrulanıyor.
+C: Soket bağlantısında JWT doğrulanıyor; projeye katılma isteğinde HTTP'deki aynı `ProjectAccessPolicy` ile `PROJECT_VIEW` yetkisi denetleniyor ve soket `project:{id}` odasına alınıyor. Olaylar yalnızca o odaya yayılıyor. Üye çıkarıldığında soketleri odadan atılıyor. Testte üye olmayan kullanıcının olay almadığı doğrulanıyor.
 
 ### Tasarım desenleri
 
@@ -107,3 +110,21 @@ C: `AppError` hiyerarşisi; her hata kendi HTTP kodunu ve makine-okunur kodunu t
 
 **S: Projeyi geliştirmeye devam etseniz ilk ne eklerdiniz?**
 C: Kaynak kısıtlı çizelgeleme (k kişilik ekiple en kısa süre) yeni bir strateji olarak; görev atama ve son tarihe göre risk analizi. Mevcut tasarımda ikisi de mevcut kodu değiştirmeden eklenebilir.
+
+### Roller ve yetkilendirme
+
+**S: Rolleri nasıl tasarladınız? Neden her rotada `if (rol === ...)` yok?**
+C: İki eksen var: sistem rolü (ADMIN/USER, kullanıcıya bağlı) ve proje rolü (MANAGER/MEMBER/VIEWER, kullanıcı-proje ikilisine bağlı). "Hangi rol ne yapabilir" bilgisi tek bir RBAC matrisinde (`ROLE_PERMISSIONS`) duruyor; rotalar yalnızca gereken yetkiyi bildiriyor: `can(Permission.TASK_DELETE)`. Yeni bir rol eklemek matrise bir satır eklemek demek, hiçbir rota değişmiyor (OCP).
+
+**S: Burada hangi desen var?**
+C: **Strategy.** Kullanıcının bir projeye erişimi sistem rolüne göre farklı algoritmayla çözülüyor: `MembershipAccessStrategy` üyelik rolü kadar yetki verir, üye değilse erişim yoktur; `AdminAccessStrategy` üyelik olmadan tüm yetkileri verir. `ProjectAccessPolicy` kullanıcının güncel sistem rolüne göre stratejiyi bir kayıttan seçiyor. Sonuç değişmez bir **Value Object** (`AccessGrant`): `can`, `require` ve istemciye giden yetki listesi.
+
+**S: Arayüzde düğmeleri gizlemek güvenlik sağlar mı?**
+C: Hayır, yalnızca kullanılabilirlik içindir. Asıl denetim her istekte sunucuda yapılıyor. Testte görüntüleyicinin altı farklı değiştirici isteğe doğrudan API ile 403 aldığı doğrulanıyor.
+
+**S: Bir yöneticinin yetkisi alınırsa JWT süresi dolana kadar yönetici kalır mı?**
+C: Hayır. Sistem rolü belirtece gömülmüyor; her istekte veritabanından okunuyor. Testte, yükseltilen kullanıcının yeniden giriş yapmadan yönetim paneline erişebildiği doğrulanıyor; düşürme de aynı şekilde anında geçerli.
+
+**S: Kayıt olurken `systemRole: "ADMIN"` gönderilirse ne olur?**
+C: Zod şeması bu alanı tanımadığı için atar; yeni hesaplar her zaman standart kullanıcıdır. Bunun için ayrı bir test var. Yönetici yalnızca başka bir yönetici tarafından atanabilir. Son yönetici ve projenin son proje yöneticisi düşürülemez.
+

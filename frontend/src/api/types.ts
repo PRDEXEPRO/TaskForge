@@ -2,7 +2,18 @@
 
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-export type ProjectRole = 'OWNER' | 'MEMBER';
+export type SystemRole = 'ADMIN' | 'USER';
+export type ProjectRole = 'MANAGER' | 'MEMBER' | 'VIEWER';
+export type Permission =
+  | 'PROJECT_VIEW'
+  | 'PROJECT_UPDATE'
+  | 'PROJECT_DELETE'
+  | 'MEMBER_MANAGE'
+  | 'TASK_CREATE'
+  | 'TASK_UPDATE'
+  | 'TASK_DELETE'
+  | 'TASK_STATUS_CHANGE'
+  | 'DEPENDENCY_MANAGE';
 export type TaskAction = 'start' | 'complete' | 'pause' | 'reopen';
 export type StrategyType = 'PRIORITY' | 'SHORTEST_DURATION' | 'CRITICAL_PATH';
 
@@ -10,6 +21,16 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  systemRole: SystemRole;
+  createdAt: string;
+}
+
+/** Kullanıcının bir projedeki etkin erişimi; arayüz düğmeleri buna göre gösterilir. */
+export interface ProjectAccess {
+  /** Projedeki üyelik rolü; yönetici üye olmadan eriştiğinde null. */
+  role: ProjectRole | null;
+  viaAdmin: boolean;
+  permissions: Permission[];
 }
 
 export interface Project {
@@ -22,7 +43,7 @@ export interface Project {
 }
 
 export interface ProjectSummary extends Project {
-  role: ProjectRole;
+  role: ProjectRole | null;
   taskCount: number;
   doneCount: number;
 }

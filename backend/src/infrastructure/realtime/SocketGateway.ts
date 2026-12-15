@@ -1,4 +1,5 @@
 import { Server, Socket } from 'socket.io';
+import { Permission } from '../../domain/access/permissions';
 import { AppError } from '../../domain/errors';
 import { DomainEvent, DomainEventType, EventSubscriber } from '../../domain/events';
 import { ProjectAccessPolicy } from '../../services/ProjectAccessPolicy';
@@ -23,7 +24,8 @@ const roomOf = (projectId: number) => `project:${projectId}`;
  *
  * - Bağlantı el sıkışmasında JWT doğrulanır.
  * - İstemci bir projeye katılmak istediğinde ProjectAccessPolicy ile
- *   üyeliği denetlenir ve projeye özel odaya (room) alınır.
+ *   PROJECT_VIEW yetkisi denetlenir (görüntüleyici dahil her proje rolü,
+ *   sistem yöneticisi ise her proje) ve projeye özel odaya (room) alınır.
  * - Olay yolundan gelen her alan olayı yalnızca ilgili projenin odasına
  *   yayınlanır; böylece kullanıcılar başka projelerin verisini göremez.
  */
@@ -73,7 +75,7 @@ export class SocketGateway implements EventSubscriber {
     socket.on(SocketEvents.JOIN, async (projectId: unknown, ack?: Ack) => {
       try {
         const id = Number(projectId);
-        await this.access.assertMember(id, user.id);
+        await this.access.authorize(id, user.id, Permission.PROJECT_VIEW);
         await socket.join(roomOf(id));
         ack?.({ ok: true });
       } catch (error) {

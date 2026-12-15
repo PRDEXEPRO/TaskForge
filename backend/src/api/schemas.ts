@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TaskPriority } from '../domain/enums';
+import { ProjectRole, SystemRole, TaskPriority } from '../domain/enums';
 import { TaskAction } from '../domain/task-state/TaskState';
 import { SchedulingStrategyType } from '../graph/scheduling/SchedulingStrategy';
 
@@ -31,8 +31,17 @@ export const updateProjectSchema = createProjectSchema
   .partial()
   .refine((v) => Object.values(v).some((x) => x !== undefined), 'Güncellenecek en az bir alan gönderin.');
 
+const projectRole = z.nativeEnum(ProjectRole, { errorMap: () => ({ message: 'Geçersiz proje rolü.' }) });
+
 export const addMemberSchema = z.object({
   email: z.string().trim().email('Geçerli bir e-posta adresi girin.'),
+  role: projectRole.default(ProjectRole.MEMBER),
+});
+
+export const changeMemberRoleSchema = z.object({ role: projectRole });
+
+export const changeSystemRoleSchema = z.object({
+  systemRole: z.nativeEnum(SystemRole, { errorMap: () => ({ message: 'Geçersiz sistem rolü.' }) }),
 });
 
 const duration = z.coerce

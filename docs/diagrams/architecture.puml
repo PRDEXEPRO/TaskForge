@@ -18,13 +18,14 @@ package "İstemci (React + Vite)" {
 
 package "Sunucu (Node.js + Express + Socket.IO)" {
   package "Sunum katmanı (API)" {
-    [Router + Ara katmanlar\n(authenticate, requireProjectAccess, validate, errorHandler)] as MW
+    [Router + Ara katmanlar\n(authenticate, requirePermission, validate, errorHandler)] as MW
     [Controller'lar] as Ctrl
     [SocketGateway] as GW
   }
   package "Uygulama katmanı (Services)" {
     [AuthService] as AS
-    [ProjectService / ProjectAccessPolicy] as PS
+    [ProjectService / UserAdminService] as PS
+    [ProjectAccessPolicy\n+ Admin/Membership AccessStrategy (Strategy)] as AP
     [TaskService] as TS
     [DependencyService] as DS
     [ScheduleService <<Facade>>] as SS
@@ -32,6 +33,7 @@ package "Sunucu (Node.js + Express + Socket.IO)" {
   }
   package "Alan katmanı (Domain + Graph + Validation)" {
     [Varlıklar, Hatalar, Olaylar] as Dom
+    [RBAC yetki matrisi\n(Permission, AccessGrant)] as RBAC
     [TaskStateMachine (State)] as SM
     [DependencyGraph, CycleDetector,\nParallelGroupAnalyzer, CriticalPathAnalyzer] as G
     [Sıralama stratejileri\n(Strategy + Template Method + Factory)] as Strat
@@ -52,6 +54,9 @@ database "MySQL 8" as DB
 Http --> MW : HTTPS/JSON (REST)
 SioC <--> GW : WebSocket (Socket.IO)
 MW --> Ctrl
+MW --> AP : yetki denetimi
+GW --> AP : oda yetkisi
+AP --> RBAC
 Ctrl --> AS
 Ctrl --> PS
 Ctrl --> TS

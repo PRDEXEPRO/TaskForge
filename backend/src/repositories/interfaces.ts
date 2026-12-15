@@ -15,7 +15,7 @@ import {
   TaskChanges,
   User,
 } from '../domain/entities';
-import { ProjectRole } from '../domain/enums';
+import { ProjectRole, SystemRole } from '../domain/enums';
 
 /**
  * Repository (Depo) deseni.
@@ -27,13 +27,19 @@ import { ProjectRole } from '../domain/enums';
 export interface IUserRepository {
   findById(id: number): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  /** Yönetim paneli için tüm kullanıcılar, kayıt sırasına göre. */
+  list(): Promise<User[]>;
   create(data: NewUser): Promise<User>;
+  updateSystemRole(id: number, role: SystemRole): Promise<User>;
+  countBySystemRole(role: SystemRole): Promise<number>;
 }
 
 export interface IProjectRepository {
   findById(id: number): Promise<Project | null>;
   /** Kullanıcının üyesi olduğu projeler, rolü ve görev sayılarıyla. */
   findSummariesByMember(userId: number): Promise<ProjectSummary[]>;
+  /** Sistem yöneticisi için tüm projeler; `role`, izleyenin varsa üyelik rolüdür. */
+  findAllSummaries(viewerId: number): Promise<ProjectSummary[]>;
   create(data: NewProject): Promise<Project>;
   update(id: number, changes: ProjectChanges): Promise<Project>;
   delete(id: number): Promise<void>;
@@ -43,6 +49,8 @@ export interface IProjectMemberRepository {
   find(projectId: number, userId: number): Promise<ProjectMember | null>;
   listByProject(projectId: number): Promise<ProjectMemberView[]>;
   add(projectId: number, userId: number, role: ProjectRole): Promise<ProjectMember>;
+  updateRole(projectId: number, userId: number, role: ProjectRole): Promise<ProjectMember>;
+  countByRole(projectId: number, role: ProjectRole): Promise<number>;
   remove(projectId: number, userId: number): Promise<void>;
 }
 

@@ -1,4 +1,5 @@
 import { PublicUser, toPublicUser } from '../domain/entities';
+import { SystemRole } from '../domain/enums';
 import { ConflictError, NotFoundError, UnauthorizedError } from '../domain/errors';
 import { IPasswordHasher, ITokenService } from '../infrastructure/security/security';
 import { IUserRepository } from '../repositories/interfaces';
@@ -27,7 +28,12 @@ export class AuthService {
     private readonly tokens: ITokenService,
   ) {}
 
-  async register(input: RegisterInput): Promise<AuthResult> {
+  /**
+   * Yeni hesaplar her zaman standart kullanıcı olarak açılır; HTTP şeması
+   * `systemRole` alanını kabul etmez. İkinci parametre yalnızca sunucu içi
+   * kullanım (demo verisi) içindir.
+   */
+  async register(input: RegisterInput, systemRole: SystemRole = SystemRole.USER): Promise<AuthResult> {
     const email = input.email.trim().toLowerCase();
     if (await this.users.findByEmail(email)) {
       throw new ConflictError('Bu e-posta adresiyle kayıtlı bir kullanıcı zaten var.');
@@ -36,6 +42,7 @@ export class AuthService {
       name: input.name.trim(),
       email,
       passwordHash: await this.hasher.hash(input.password),
+      systemRole,
     });
     return this.issue(toPublicUser(user));
   }

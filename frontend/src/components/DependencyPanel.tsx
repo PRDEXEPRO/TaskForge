@@ -6,12 +6,14 @@ import { Card, EmptyState, ErrorMessage } from './common';
 interface Props {
   tasks: Task[];
   dependencies: Dependency[];
+  /** Görüntüleyici yalnızca listeyi görür; form ve kaldır düğmeleri gizlenir. */
+  canManage: boolean;
   onAdd(taskId: number, dependsOnTaskId: number): Promise<void>;
   onRemove(dependencyId: number): Promise<void>;
 }
 
 /** Bağımlılık ekleme formu ve mevcut bağımlılıkların listesi. */
-export function DependencyPanel({ tasks, dependencies, onAdd, onRemove }: Props) {
+export function DependencyPanel({ tasks, dependencies, canManage, onAdd, onRemove }: Props) {
   const [taskId, setTaskId] = useState('');
   const [dependsOnId, setDependsOnId] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -41,36 +43,38 @@ export function DependencyPanel({ tasks, dependencies, onAdd, onRemove }: Props)
 
   return (
     <Card title="Bağımlılıklar">
-      <form className="dependency-form" onSubmit={submit}>
-        <label>
-          Bu görev
-          <select value={taskId} onChange={(e) => setTaskId(e.target.value)} required>
-            <option value="">Görev seçin…</option>
-            {tasks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="dependency-arrow">şu görev bitmeden başlayamaz →</span>
-        <label>
-          Ön koşul
-          <select value={dependsOnId} onChange={(e) => setDependsOnId(e.target.value)} required>
-            <option value="">Ön koşul seçin…</option>
-            {tasks
-              .filter((t) => String(t.id) !== taskId)
-              .map((t) => (
+      {canManage && (
+        <form className="dependency-form" onSubmit={submit}>
+          <label>
+            Bu görev
+            <select value={taskId} onChange={(e) => setTaskId(e.target.value)} required>
+              <option value="">Görev seçin…</option>
+              {tasks.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.title}
                 </option>
               ))}
-          </select>
-        </label>
-        <button className="btn primary" disabled={tasks.length < 2}>
-          Bağımlılık ekle
-        </button>
-      </form>
+            </select>
+          </label>
+          <span className="dependency-arrow">şu görev bitmeden başlayamaz →</span>
+          <label>
+            Ön koşul
+            <select value={dependsOnId} onChange={(e) => setDependsOnId(e.target.value)} required>
+              <option value="">Ön koşul seçin…</option>
+              {tasks
+                .filter((t) => String(t.id) !== taskId)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.title}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button className="btn primary" disabled={tasks.length < 2}>
+            Bağımlılık ekle
+          </button>
+        </form>
+      )}
 
       {cycle && (
         <div className="cycle-alert" role="alert">
@@ -97,9 +101,11 @@ export function DependencyPanel({ tasks, dependencies, onAdd, onRemove }: Props)
               <span className="muted">bitince</span>
               <span className="chip strong">{titleOf(d.taskId)}</span>
               <span className="muted">başlayabilir</span>
-              <button className="btn small danger-ghost" onClick={() => void onRemove(d.id)}>
-                Kaldır
-              </button>
+              {canManage && (
+                <button className="btn small danger-ghost" onClick={() => void onRemove(d.id)}>
+                  Kaldır
+                </button>
+              )}
             </li>
           ))}
         </ul>

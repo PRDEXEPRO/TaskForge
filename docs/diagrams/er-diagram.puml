@@ -9,6 +9,7 @@ entity users {
   * name : VARCHAR(100)
   * email : VARCHAR(190) <<UNIQUE>>
   * password_hash : VARCHAR(255)
+  * system_role : ENUM('ADMIN','USER')
   * created_at : DATETIME
 }
 
@@ -26,7 +27,7 @@ entity project_members {
   * project_id : INT UNSIGNED <<PK, FK>>
   * user_id : INT UNSIGNED <<PK, FK>>
   --
-  * role : ENUM('OWNER','MEMBER')
+  * role : ENUM('MANAGER','MEMBER','VIEWER')
   * joined_at : DATETIME
 }
 
@@ -64,7 +65,7 @@ entity activity_logs {
   * created_at : DATETIME
 }
 
-users ||--o{ projects : "sahibidir"
+users ||--o{ projects : "oluşturur"
 users ||--o{ project_members : "üyedir"
 projects ||--|{ project_members : "üyeleri"
 projects ||--o{ tasks : "içerir"

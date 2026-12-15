@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { dependencyApi, projectApi, scheduleApi, taskApi } from '../api/endpoints';
-import { ProjectEvent, StrategyInfo, StrategyType, Task, TaskAction, TaskInput } from '../api/types';
-import { Card, ErrorMessage, Stat, Toasts } from '../components/common';
+import { ProjectEvent, ProjectRole, StrategyInfo, StrategyType, Task, TaskAction, TaskInput } from '../api/types';
+import { Card, ErrorMessage, RoleTag, Stat, Toasts } from '../components/common';
 import { DependencyGraphView } from '../components/DependencyGraphView';
 import { DependencyPanel } from '../components/DependencyPanel';
 import { SchedulePanel } from '../components/SchedulePanel';
@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useProjectData } from '../hooks/useProjectData';
 import { useProjectRealtime } from '../hooks/useProjectRealtime';
 import { useToasts } from '../hooks/useToasts';
-import { formatHours } from '../labels';
+import { can, formatHours } from '../labels';
 
 type Tab = 'plan' | 'tasks' | 'dependencies' | 'team';
 
@@ -84,8 +84,18 @@ export function ProjectPage() {
   }
   if (!data) return <div className="page muted">Yükleniyor…</div>;
 
-  const { project, role, tasks, dependencies, members, activities, schedule } = data;
-  const isOwner = role === 'OWNER';
+  const { project, access, tasks, dependencies, members, activities, schedule } = data;
+  // Arayüz yalnızca kullanıcının yapabileceği işlemleri gösterir; asıl denetim sunucudadır.
+  const permissions = {
+    createTask: can(access, 'TASK_CREATE'),
+    updateTask: can(access, 'TASK_UPDATE'),
+    deleteTask: can(access, 'TASK_DELETE'),
+    changeStatus: can(access, 'TASK_STATUS_CHANGE'),
+    manageDependencies: can(access, 'DEPENDENCY_MANAGE'),
+    manageMembers: can(access, 'MEMBER_MANAGE'),
+    deleteProject: can(access, 'PROJECT_DELETE'),
+  };
+  const readOnly = !Object.values(permissions).some(Boolean);
 
   const handleAction = (taskId: number, action: TaskAction) => run(() => taskApi.changeStatus(projectId, taskId, action));
   const handleDelete = (task: Task) => {
@@ -112,14 +122,27 @@ export function ProjectPage() {
           {project.description && <p className="muted">{project.description}</p>}
         </div>
         <div className="head-actions">
+          <RoleTag role={access.role} />
           <span className={`connection ${connection}`}>{CONNECTION_LABEL[connection]}</span>
-          {isOwner && (
+          {permissions.deleteProject && (
             <button className="btn small danger-ghost" onClick={deleteProject}>
               Projeyi sil
             </button>
           )}
         </div>
       </div>
+
+      {readOnly && (
+        <div className="role-banner" role="status">
+          <strong>Salt okunur erişim.</strong> Bu projede görüntüleyici rolündesiniz; planı, görevleri ve etkinlikleri
+          görebilir ancak değişiklik yapamazsınız. Değişiklik yetkisi için proje yöneticisine başvurun.
+        </div>
+      )}
+      {access.viaAdmin && !access.role && (
+        <div className="role-banner admin" role="status">
+          <strong>Yönetici erişimi.</strong> Bu projenin üyesi değilsiniz; sistem yöneticisi olarak tüm yetkilere sahipsiniz.
+        </div>
+      )}
 
       <div className="stats">
         <Stat label="Görev" value={schedule.stats.taskCount} />
@@ -166,17 +189,24 @@ export function ProjectPage() {
 
       {tab === 'tasks' && (
         <>
-          <Card title="Yeni görev">
-            <TaskForm
-              submitLabel="Görev ekle"
-              onSubmit={(input: TaskInput) => run(() => taskApi.create(projectId, input), 'Görev eklendi.', true)}
-            />
-          </Card>
+          {permissions.createTask && (
+            <Card title="Yeni görev">
+              <TaskForm
+                submitLabel="Görev ekle"
+                onSubmit={(input: TaskInput) => run(() => taskApi.create(projectId, input), 'Görev eklendi.', true)}
+              />
+            </Card>
+          )}
           <Card title="Görevler" actions={<span className="muted small">Sıra: {schedule.strategy.label}</span>}>
             <TaskTable
               tasks={tasks}
               dependencies={dependencies}
               schedule={schedule}
+              permissions={{
+                changeStatus: permissions.changeStatus,
+                update: permissions.updateTask,
+                delete: permissions.deleteTask,
+              }}
               onAction={handleAction}
               onUpdate={(taskId, input) => run(() => taskApi.update(projectId, taskId, input), 'Görev güncellendi.', true)}
               onDelete={handleDelete}
@@ -189,6 +219,7 @@ export function ProjectPage() {
         <DependencyPanel
           tasks={tasks}
           dependencies={dependencies}
+          canManage={permissions.manageDependencies}
           onAdd={(taskId, dependsOnTaskId) =>
             run(() => dependencyApi.add(projectId, taskId, dependsOnTaskId), 'Bağımlılık eklendi.', true)
           }
@@ -200,9 +231,12 @@ export function ProjectPage() {
         <TeamPanel
           members={members}
           activities={activities}
-          isOwner={isOwner}
+          canManage={permissions.manageMembers}
           currentUserId={user.id}
-          onAddMember={(email) => run(() => projectApi.addMember(projectId, email), 'Üye eklendi.', true)}
+          onAddMember={(email, role) => run(() => projectApi.addMember(projectId, email, role), 'Üye eklendi.', true)}
+          onChangeRole={(userId, role: ProjectRole) =>
+            run(() => projectApi.changeMemberRole(projectId, userId, role), 'Rol güncellendi.')
+          }
           onRemoveMember={(userId) => run(() => projectApi.removeMember(projectId, userId), 'Üye çıkarıldı.')}
         />
       )}

@@ -1,6 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response } from 'express';
 import { ZodSchema } from 'zod';
-import { ProjectMember } from '../domain/entities';
+import { AccessGrant, Permission } from '../domain/access/permissions';
+import { SystemRole } from '../domain/enums';
 import { AppError, NotFoundError, UnauthorizedError, ValidationError } from '../domain/errors';
 import { EventActor } from '../domain/events';
 import { AuthUser, ITokenService } from '../infrastructure/security/security';
@@ -15,7 +16,8 @@ import { ProjectAccessPolicy } from '../services/ProjectAccessPolicy';
 /** İstek nesnesine eklenen bağlam; `res.locals` yerine tipli erişim sağlar. */
 export interface RequestContext {
   user: AuthUser;
-  membership?: ProjectMember;
+  /** Yetkilendirme ara katmanından geçen isteklerde kullanıcının projedeki etkin erişimi. */
+  access?: AccessGrant;
 }
 
 export function contextOf(res: Response): RequestContext {
@@ -65,17 +67,24 @@ export function middleware(handler: (req: Request, res: Response) => Promise<voi
   };
 }
 
-type AccessLevel = 'member' | 'owner';
-
-/** `:projectId` parametresindeki projeye erişim yetkisini denetler. */
-export function requireProjectAccess(access: ProjectAccessPolicy, level: AccessLevel = 'member'): RequestHandler {
+/**
+ * `:projectId` parametresindeki projede istenen yetkiyi şart koşar.
+ * Rotalar rol adı bilmez, yalnızca gereken yetkiyi bildirir
+ * (ör. `can(Permission.TASK_DELETE)`); rol -> yetki eşlemesi tek bir
+ * matriste durduğu için yeni rol eklemek rotaları değiştirmez (OCP).
+ */
+export function requirePermission(access: ProjectAccessPolicy, permission: Permission): RequestHandler {
   return middleware(async (req, res) => {
     const ctx = contextOf(res);
     const projectId = parseId(req.params.projectId, 'Proje kimliği');
-    ctx.membership =
-      level === 'owner'
-        ? await access.assertOwner(projectId, ctx.user.id)
-        : await access.assertMember(projectId, ctx.user.id);
+    ctx.access = await access.authorize(projectId, ctx.user.id, permission);
+  });
+}
+
+/** Sistem genelindeki rolü (ör. yönetim paneli için ADMIN) şart koşar. */
+export function requireSystemRole(access: ProjectAccessPolicy, role: SystemRole): RequestHandler {
+  return middleware(async (_req, res) => {
+    await access.assertSystemRole(contextOf(res).user.id, role);
   });
 }
 

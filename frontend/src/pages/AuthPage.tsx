@@ -4,6 +4,15 @@ import { useAuth } from '../context/AuthContext';
 
 type Mode = 'login' | 'register';
 
+/** Her rolü denemek için örnek hesaplar (sunucudaki demo verisiyle aynı). */
+const DEMO_ACCOUNTS = [
+  { email: 'admin@taskforge.dev', role: 'Sistem yöneticisi', hint: 'Tüm projeler, kullanıcı rolleri' },
+  { email: 'demo@taskforge.dev', role: 'Proje yöneticisi', hint: 'Ekip, görev silme, proje ayarları' },
+  { email: 'ayse@taskforge.dev', role: 'Proje çalışanı', hint: 'Görev ve bağımlılık işlemleri' },
+  { email: 'mehmet@taskforge.dev', role: 'Görüntüleyici', hint: 'Yalnızca görüntüleme' },
+];
+const DEMO_PASSWORD = 'demo1234';
+
 export function AuthPage() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<Mode>('login');
@@ -39,6 +48,7 @@ export function AuthPage() {
           <li>Döngüsel bağımlılıkların anında tespiti</li>
           <li>Paralel yürütülebilecek görevler ve kritik yol</li>
           <li>Ekip arkadaşlarınızla gerçek zamanlı güncellemeler</li>
+          <li>Rol tabanlı yetkilendirme: yönetici, proje yöneticisi, çalışan, görüntüleyici</li>
         </ul>
       </div>
 
@@ -77,7 +87,29 @@ export function AuthPage() {
         <button className="btn primary block" disabled={busy}>
           {busy ? 'Lütfen bekleyin…' : mode === 'login' ? 'Giriş yap' : 'Hesap oluştur'}
         </button>
-        <p className="muted small center">Demo hesabı: demo@taskforge.dev / demo1234</p>
+        {mode === 'login' && (
+          <div className="demo-accounts">
+            <p className="muted small">
+              Örnek hesaplar (parola <code>{DEMO_PASSWORD}</code>) — birini seçip giriş yapın:
+            </p>
+            {DEMO_ACCOUNTS.map((a) => (
+              <button
+                key={a.email}
+                type="button"
+                className={`demo-account ${email === a.email ? 'active' : ''}`}
+                onClick={() => {
+                  setEmail(a.email);
+                  setPassword(DEMO_PASSWORD);
+                }}
+              >
+                <strong>{a.role}</strong>
+                <span className="muted small">
+                  {a.email} · {a.hint}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </form>
     </div>
   );

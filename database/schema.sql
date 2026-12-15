@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS users (
   name          VARCHAR(100) NOT NULL,
   email         VARCHAR(190) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  -- Sistem rolü: ADMIN tüm projelerde tam yetkilidir ve kullanıcı rollerini yönetir.
+  system_role   ENUM ('ADMIN', 'USER') NOT NULL DEFAULT 'USER',
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
@@ -39,11 +41,15 @@ CREATE TABLE IF NOT EXISTS projects (
 
 -- ---------------------------------------------------------------------
 -- Proje üyelikleri (çok-a-çok: users <-> projects)
+--   MANAGER : Proje yöneticisi  - tüm proje yetkileri, ekip yönetimi
+--   MEMBER  : Proje çalışanı    - görev ve bağımlılık işlemleri
+--   VIEWER  : Görüntüleyici     - yalnızca okuma
+-- Rol -> yetki eşlemesi uygulamada (domain/access/permissions.ts) tutulur.
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS project_members (
   project_id INT UNSIGNED NOT NULL,
   user_id    INT UNSIGNED NOT NULL,
-  role       ENUM ('OWNER', 'MEMBER') NOT NULL DEFAULT 'MEMBER',
+  role       ENUM ('MANAGER', 'MEMBER', 'VIEWER') NOT NULL DEFAULT 'MEMBER',
   joined_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (project_id, user_id),
   KEY ix_members_user (user_id),

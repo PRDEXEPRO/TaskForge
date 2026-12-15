@@ -4,11 +4,13 @@ import {
   Dependency,
   Member,
   Project,
+  ProjectAccess,
   ProjectSummary,
   ProjectRole,
   Schedule,
   StrategyInfo,
   StrategyType,
+  SystemRole,
   Task,
   TaskAction,
   TaskInput,
@@ -33,12 +35,14 @@ export const projectApi = {
   list: () => http.get<{ projects: ProjectSummary[] }>('/projects').then((r) => r.projects),
   create: (name: string, description: string) =>
     http.post<{ project: Project }>('/projects', { name, description }).then((r) => r.project),
-  get: (id: number) => http.get<{ project: Project; role: ProjectRole }>(`/projects/${id}`),
+  get: (id: number) => http.get<{ project: Project; access: ProjectAccess }>(`/projects/${id}`),
   update: (id: number, changes: { name?: string; description?: string | null }) =>
     http.patch<{ project: Project }>(`/projects/${id}`, changes).then((r) => r.project),
   remove: (id: number) => http.delete(`/projects/${id}`),
   members: (id: number) => http.get<{ members: Member[] }>(`/projects/${id}/members`).then((r) => r.members),
-  addMember: (id: number, email: string) => http.post(`/projects/${id}/members`, { email }),
+  addMember: (id: number, email: string, role: ProjectRole) => http.post(`/projects/${id}/members`, { email, role }),
+  changeMemberRole: (id: number, userId: number, role: ProjectRole) =>
+    http.patch(`/projects/${id}/members/${userId}`, { role }),
   removeMember: (id: number, userId: number) => http.delete(`/projects/${id}/members/${userId}`),
   activity: (id: number) =>
     http.get<{ activities: Activity[] }>(`/projects/${id}/activity`).then((r) => r.activities),
@@ -68,4 +72,10 @@ export const scheduleApi = {
   strategies: () => http.get<{ strategies: StrategyInfo[] }>('/schedule/strategies').then((r) => r.strategies),
   analyze: (projectId: number, strategy: StrategyType) =>
     http.get<{ schedule: Schedule }>(`/projects/${projectId}/schedule?strategy=${strategy}`).then((r) => r.schedule),
+};
+
+export const adminApi = {
+  users: () => http.get<{ users: User[] }>('/admin/users').then((r) => r.users),
+  changeSystemRole: (userId: number, systemRole: SystemRole) =>
+    http.patch<{ user: User }>(`/admin/users/${userId}`, { systemRole }).then((r) => r.user),
 };

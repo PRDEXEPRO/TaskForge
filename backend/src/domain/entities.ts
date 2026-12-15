@@ -1,4 +1,4 @@
-import { ProjectRole, TaskPriority, TaskStatus } from './enums';
+import { ProjectRole, SystemRole, TaskPriority, TaskStatus } from './enums';
 
 /**
  * Alan varlıkları (entities).
@@ -13,6 +13,7 @@ export interface User {
   name: string;
   email: string;
   passwordHash: string;
+  systemRole: SystemRole;
   createdAt: Date;
 }
 
@@ -33,9 +34,13 @@ export interface Project {
   updatedAt: Date;
 }
 
-/** Kullanıcının proje listesinde gördüğü özet bilgi. */
+/**
+ * Kullanıcının proje listesinde gördüğü özet bilgi.
+ * `role` kullanıcının projedeki rolüdür; sistem yöneticisi üyesi olmadığı
+ * projeleri de gördüğünden bu alan `null` olabilir.
+ */
 export interface ProjectSummary extends Project {
-  role: ProjectRole;
+  role: ProjectRole | null;
   taskCount: number;
   doneCount: number;
 }
@@ -89,7 +94,7 @@ export interface ActivityLog {
 
 // ---- Oluşturma / güncelleme veri tipleri (DTO) ----
 
-export type NewUser = Pick<User, 'name' | 'email' | 'passwordHash'>;
+export type NewUser = Pick<User, 'name' | 'email' | 'passwordHash' | 'systemRole'>;
 export type NewProject = Pick<Project, 'name' | 'description' | 'ownerId'>;
 export type ProjectChanges = Partial<Pick<Project, 'name' | 'description'>>;
 export type NewTask = Pick<Task, 'projectId' | 'title' | 'description' | 'priority' | 'durationHours'>;

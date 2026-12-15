@@ -1,4 +1,5 @@
 import { AppConfig } from './config/env';
+import { SystemRole } from './domain/enums';
 import { IEventBus, InMemoryEventBus } from './domain/events';
 import { TaskStateMachine } from './domain/task-state/TaskStateMachine';
 import { CriticalPathAnalyzer } from './graph/CriticalPathAnalyzer';
@@ -10,6 +11,7 @@ import { RepositoryFactory } from './repositories/interfaces';
 import { InMemoryRepositoryFactory } from './repositories/memory/InMemoryRepositories';
 import { Database } from './repositories/mysql/Database';
 import { MySqlRepositoryFactory } from './repositories/mysql/MySqlRepositories';
+import { AdminAccessStrategy, MembershipAccessStrategy } from './services/access/ProjectAccessStrategy';
 import { ActivityService } from './services/ActivityService';
 import { AuthService } from './services/AuthService';
 import { DependencyService } from './services/DependencyService';
@@ -18,6 +20,7 @@ import { ProjectAccessPolicy } from './services/ProjectAccessPolicy';
 import { ProjectService } from './services/ProjectService';
 import { ScheduleService } from './services/ScheduleService';
 import { TaskService } from './services/TaskService';
+import { UserAdminService } from './services/UserAdminService';
 import { DependencyValidationChain } from './validation/DependencyValidationChain';
 
 export interface AppContainer {
@@ -31,6 +34,7 @@ export interface AppContainer {
   dependencyService: DependencyService;
   scheduleService: ScheduleService;
   activityService: ActivityService;
+  userAdminService: UserAdminService;
   dispose(): Promise<void>;
 }
 
@@ -70,7 +74,11 @@ export function createContainer(
     config,
     eventBus,
     tokens,
-    access: new ProjectAccessPolicy(projects, members),
+    // Sistem rolü -> erişim stratejisi kaydı (Strategy deseni).
+    access: new ProjectAccessPolicy(projects, users, {
+      [SystemRole.ADMIN]: new AdminAccessStrategy(members),
+      [SystemRole.USER]: new MembershipAccessStrategy(members),
+    }),
     authService: new AuthService(users, new BcryptPasswordHasher(), tokens),
     projectService: new ProjectService(projects, members, users, eventBus),
     taskService: new TaskService(tasks, dependencies, new TaskStateMachine(), eventBus, projectLock),
@@ -90,6 +98,7 @@ export function createContainer(
       new CriticalPathAnalyzer(),
     ),
     activityService,
+    userAdminService: new UserAdminService(users),
     dispose: () => repositories.close(),
   };
 }

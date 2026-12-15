@@ -8,6 +8,8 @@ interface Props {
   tasks: Task[];
   dependencies: Dependency[];
   schedule: Schedule;
+  /** Kullanıcının rolüne göre gösterilecek satır işlemleri. */
+  permissions: { changeStatus: boolean; update: boolean; delete: boolean };
   onAction(taskId: number, action: TaskAction): void;
   onUpdate(taskId: number, input: TaskInput): Promise<void>;
   onDelete(task: Task): void;
@@ -23,7 +25,7 @@ const ACTIONS: Record<Task['status'], Array<{ action: TaskAction; label: string;
 };
 
 /** Görev listesi; satırlar seçili stratejinin yürütme sırasına göre dizilir. */
-export function TaskTable({ tasks, dependencies, schedule, onAction, onUpdate, onDelete }: Props) {
+export function TaskTable({ tasks, dependencies, schedule, permissions, onAction, onUpdate, onDelete }: Props) {
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const view = useMemo(() => {
@@ -41,7 +43,10 @@ export function TaskTable({ tasks, dependencies, schedule, onAction, onUpdate, o
     return { rows, position, timing, critical, ready, prerequisitesOf };
   }, [tasks, dependencies, schedule]);
 
-  if (tasks.length === 0) return <EmptyState>Henüz görev yok. Yukarıdaki formla ilk görevi ekleyin.</EmptyState>;
+  const hasActions = permissions.changeStatus || permissions.update || permissions.delete;
+  const columns = hasActions ? 9 : 8;
+
+  if (tasks.length === 0) return <EmptyState>Henüz görev yok.</EmptyState>;
 
   return (
     <div className="table-wrap">
@@ -56,7 +61,7 @@ export function TaskTable({ tasks, dependencies, schedule, onAction, onUpdate, o
             <th title="Projeyi geciktirmeden kayabileceği süre">Bolluk</th>
             <th>Ön koşullar</th>
             <th>Durum</th>
-            <th aria-label="İşlemler" />
+            {hasActions && <th aria-label="İşlemler" />}
           </tr>
         </thead>
         <tbody>
@@ -68,7 +73,7 @@ export function TaskTable({ tasks, dependencies, schedule, onAction, onUpdate, o
             if (editingId === task.id) {
               return (
                 <tr key={task.id} className="editing">
-                  <td colSpan={9}>
+                  <td colSpan={columns}>
                     <TaskForm
                       initial={{
                         title: task.title,
@@ -129,28 +134,34 @@ export function TaskTable({ tasks, dependencies, schedule, onAction, onUpdate, o
                 <td>
                   <StatusBadge status={task.status} />
                 </td>
-                <td className="row-actions">
-                  {ACTIONS[task.status].map(({ action, label, tone }) => {
-                    const disabled = action === 'start' && blocking.length > 0;
-                    return (
-                      <button
-                        key={action}
-                        className={`btn small ${tone}`}
-                        disabled={disabled}
-                        title={disabled ? `Önce tamamlanmalı: ${blocking.map((b) => b.title).join(', ')}` : undefined}
-                        onClick={() => onAction(task.id, action)}
-                      >
-                        {label}
+                {hasActions && (
+                  <td className="row-actions">
+                    {permissions.changeStatus && ACTIONS[task.status].map(({ action, label, tone }) => {
+                      const disabled = action === 'start' && blocking.length > 0;
+                      return (
+                        <button
+                          key={action}
+                          className={`btn small ${tone}`}
+                          disabled={disabled}
+                          title={disabled ? `Önce tamamlanmalı: ${blocking.map((b) => b.title).join(', ')}` : undefined}
+                          onClick={() => onAction(task.id, action)}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                    {permissions.update && (
+                      <button className="btn small ghost" onClick={() => setEditingId(task.id)} title="Düzenle">
+                        Düzenle
                       </button>
-                    );
-                  })}
-                  <button className="btn small ghost" onClick={() => setEditingId(task.id)} title="Düzenle">
-                    Düzenle
-                  </button>
-                  <button className="btn small danger-ghost" onClick={() => onDelete(task)} title="Sil">
-                    Sil
-                  </button>
-                </td>
+                    )}
+                    {permissions.delete && (
+                      <button className="btn small danger-ghost" onClick={() => onDelete(task)} title="Sil">
+                        Sil
+                      </button>
+                    )}
+                  </td>
+                )}
               </tr>
             );
           })}

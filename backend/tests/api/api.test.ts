@@ -66,7 +66,7 @@ describe('REST API — uçtan uca senaryolar', () => {
       expect(res.status).toBe(403);
     });
 
-    it('sahip üye ekler; üye görev görür ama üye ekleyemez', async () => {
+    it('yönetici üye ekler; çalışan görev görür ama üye ekleyemez', async () => {
       const ali = await registerUser(t, 'Ali', 'ali@example.com');
       await registerUser(t, 'Ayşe', 'ayse@example.com');
       const add = await t.http
